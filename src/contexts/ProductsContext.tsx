@@ -1,5 +1,5 @@
 
-/* eslint-disable react-refresh/only-export-components */
+/** eslint-disable react-refresh/only-export-components */
 import {
     createContext,
     useContext,
@@ -9,12 +9,14 @@ import {
 
 import type { Product } from "../types/Product";
 
-// 1. Definimos qué información compartirá el contexto.
+// Información que comparte el contexto.
 interface ProductsContextType {
     products: Product[];
+    loading: boolean;
+    error: string | null;
 }
 
-// 2. Creamos los productos iniciales.
+// Productos iniciales.
 const initialProducts: Product[] = [
     {
         id: "p1",
@@ -48,30 +50,31 @@ const initialProducts: Product[] = [
     },
 ];
 
-// 3. Creamos el contexto.
 const ProductsContext = createContext<
     ProductsContextType | undefined
 >(undefined);
 
-// 4. Definimos las props del Provider.
 interface ProductsProviderProps {
     children: ReactNode;
 }
 
-// 5. Creamos el Provider.
 export function ProductsProvider({
     children,
 }: ProductsProviderProps) {
     const [products] = useState<Product[]>(initialProducts);
 
+    const loading = false;
+    const error = null;
+
     return (
-        <ProductsContext.Provider value={{ products }}>
+        <ProductsContext.Provider
+            value={{ products, loading, error }}
+        >
             {children}
         </ProductsContext.Provider>
     );
 }
 
-// 6. Creamos el Custom Hook con Guard.
 export function useProducts() {
     const context = useContext(ProductsContext);
 

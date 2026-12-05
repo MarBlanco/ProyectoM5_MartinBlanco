@@ -1,36 +1,54 @@
 
 import type { Product } from "../types/Product";
-import { useCart } from "../contexts/CartContext";
 
-interface ProductCardProps {
+interface BaseProductCardProps {
     product: Product;
+    onAddToCart: (productId: string) => void;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
-    const { addToCart, items } = useCart();
+interface GridProductCardProps extends BaseProductCardProps {
+    layout: "grid";
+    showPrice?: boolean;
+}
 
-    const cartItem = items.find(
-        (item) => item.productId === product.id
-    );
+interface ListProductCardProps extends BaseProductCardProps {
+    layout: "list";
+    showDescription?: boolean;
+}
+
+type ProductCardProps =
+    | GridProductCardProps
+    | ListProductCardProps;
+
+export function ProductCard(props: ProductCardProps) {
+    const { product, onAddToCart, layout } = props;
 
     const isOutOfStock = product.stock === 0;
 
+    const showPrice =
+        layout === "grid" ? props.showPrice !== false : true;
+
+    const showDescription =
+        layout === "list" ? props.showDescription : true;
+
     return (
-        <article className="product-card">
+        <article className={`product-card product-card--${layout}`}>
             <h3>{product.name}</h3>
 
-            <p>{product.description}</p>
+            {showDescription && <p>{product.description}</p>}
 
-            <p>Precio: ${product.price.toLocaleString("es-AR")}</p>
+            {showPrice && (
+                <p>
+                    Precio: ${product.price.toLocaleString("es-AR")}
+                </p>
+            )}
 
             <p>Stock disponible: {product.stock}</p>
 
             <p>Calificación: {product.rating}/5</p>
 
-            <p>En carrito: {cartItem?.quantity ?? 0}</p>
-
             <button
-                onClick={() => addToCart(product.id)}
+                onClick={() => onAddToCart(product.id)}
                 disabled={isOutOfStock}
             >
                 {isOutOfStock ? "Sin stock" : "Agregar al carrito"}
