@@ -1,5 +1,6 @@
 
 /* eslint-disable react-refresh/only-export-components */
+
 import {
     createContext,
     useContext,
@@ -7,7 +8,7 @@ import {
     type ReactNode,
 } from "react";
 
-import type { User } from "../types/User";
+import type { User } from "../../types/User";
 
 // Información que compartirá el contexto.
 interface AuthContextType {
@@ -31,12 +32,10 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
     const [user, setUser] = useState<User | null>(null);
 
-    // Simula el inicio de sesión.
     const login = (user: User) => {
         setUser(user);
     };
 
-    // Cierra la sesión.
     const logout = () => {
         setUser(null);
     };
@@ -57,7 +56,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     );
 }
 
-// Custom Hook con Guard.
+// Hook personalizado con Guard.
 export function useAuth() {
     const context = useContext(AuthContext);
 

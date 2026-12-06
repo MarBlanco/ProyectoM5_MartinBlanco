@@ -1,6 +1,6 @@
 
-import { useProducts } from "../contexts/ProductsContext";
-import { useCart } from "../contexts/CartContext";
+import { useProducts } from "../../contexts/products/ProductsContext";
+import { useCart } from "../../contexts/cart/CartContext";
 import { ProductCard } from "./ProductCard";
 
 export function ProductGrid() {

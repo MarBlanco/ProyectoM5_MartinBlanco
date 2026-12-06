@@ -1,5 +1,6 @@
 
-import type { Product } from "../types/Product";
+import "./ProductCard.css";
+import type { Product } from "../../types/Product";
 
 interface BaseProductCardProps {
     product: Product;

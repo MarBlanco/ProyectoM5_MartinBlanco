@@ -1,5 +1,5 @@
+/* eslint-disable react-refresh/only-export-components */ // Desactiva esta regla ESLint en este archivo.
 
-/** eslint-disable react-refresh/only-export-components */
 import {
     createContext,
     useContext,
@@ -7,16 +7,16 @@ import {
     type ReactNode,
 } from "react";
 
-import type { Product } from "../types/Product";
+import type { Product } from "../../types/Product";
 
-// Información que comparte el contexto.
+// Define los datos que compartirá el contexto.
 interface ProductsContextType {
     products: Product[];
     loading: boolean;
     error: string | null;
 }
 
-// Productos iniciales.
+// Productos iniciales simulados.
 const initialProducts: Product[] = [
     {
         id: "p1",
@@ -50,39 +50,43 @@ const initialProducts: Product[] = [
     },
 ];
 
+// Crea el contexto. undefined indica que todavía no tiene Provider.
 const ProductsContext = createContext<
     ProductsContextType | undefined
 >(undefined);
 
+// Define las propiedades del Provider.
 interface ProductsProviderProps {
     children: ReactNode;
 }
 
+// Provee los productos a los componentes hijos.
 export function ProductsProvider({
     children,
 }: ProductsProviderProps) {
-    const [products] = useState<Product[]>(initialProducts);
+    const [products] = useState<Product[]>(initialProducts); // Guarda los productos en el estado de React.
 
-    const loading = false;
-    const error = null;
+    const loading = false; // Simula que la carga terminó.
+    const error = null; // Indica que no hay errores.
 
     return (
         <ProductsContext.Provider
-            value={{ products, loading, error }}
+            value={{ products, loading, error }} // Comparte los datos con los componentes consumidores.
         >
             {children}
         </ProductsContext.Provider>
     );
 }
 
+// Hook personalizado para acceder al contexto.
 export function useProducts() {
-    const context = useContext(ProductsContext);
+    const context = useContext(ProductsContext); // Obtiene los datos compartidos.
 
     if (context === undefined) {
         throw new Error(
             "useProducts debe utilizarse dentro de ProductsProvider"
-        );
+        ); // Evita utilizar el contexto fuera del Provider.
     }
 
-    return context;
+    return context; // Devuelve los productos y sus estados.
 }

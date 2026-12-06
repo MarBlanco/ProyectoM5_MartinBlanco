@@ -1,8 +1,8 @@
 
-import { ProductsPage } from "./pages/ProductsPage";
+import { AppRoutes } from "./routes/AppRoutes";
 
 function App() {
-  return <ProductsPage />;
+    return <AppRoutes />;
 }
 
 export default App;

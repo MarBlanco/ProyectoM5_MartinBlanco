@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { AuthProvider, useAuth } from "./AuthContext";
+import { AuthProvider, useAuth } from "../auth/AuthContext";
 import { CartProvider, useCart } from "./CartContext";
 
-import type { User } from "../types/User";
+import type { User } from "../../types/User";
 
 const testUser: User = {
     id: "u1",

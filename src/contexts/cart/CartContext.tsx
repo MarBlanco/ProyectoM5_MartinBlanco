@@ -8,8 +8,8 @@ import {
     type ReactNode,
 } from "react";
 
-import type { CartItem } from "../types/CartItem";
-import { useAuth } from "./AuthContext";
+import type { CartItem } from "../../types/CartItem";
+import { useAuth } from "../auth/AuthContext";
 
 interface CartContextType {
     items: CartItem[];

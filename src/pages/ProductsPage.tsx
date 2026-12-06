@@ -1,10 +1,10 @@
 
-import { ProductGrid } from "../components/ProductGrid";
-import { LoadingState } from "../components/ui/states/LoadingState";
-import { EmptyState } from "../components/ui/states/EmptyState";
-import { ErrorState } from "../components/ui/states/ErrorState";
-import { useCart } from "../contexts/CartContext";
-import { useProducts } from "../contexts/ProductsContext";
+import { ProductGrid } from "../components/commerce/ProductGrid";
+import { LoadingState } from "../components/feedback/LoadingState";
+import { EmptyState } from "../components/feedback/EmptyState";
+import { ErrorState } from "../components/feedback/ErrorState";
+import { useCart } from "../contexts/cart/CartContext";
+import { useProducts } from "../contexts/products/ProductsContext";
 
 export function ProductsPage() {
     const { total, clearCart } = useCart();
