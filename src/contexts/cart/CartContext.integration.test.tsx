@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { AuthProvider } from "../auth/AuthProvider";
 import { useAuth } from "../auth/useAuth";
-import { CartProvider, useCart } from "./CartContext";
+import { CartProvider } from "./CartProvider";
+import { useCart } from "./useCart";
 
 import type { User } from "../../types/User";
 
@@ -45,7 +46,7 @@ describe("Integración AuthContext + CartContext", () => {
 
         // Agregamos un producto.
         act(() => {
-            result.current.cart.addToCart("p1");
+            result.current.cart.addToCart("p1", 5);
         });
 
         expect(result.current.cart.items).toHaveLength(1);

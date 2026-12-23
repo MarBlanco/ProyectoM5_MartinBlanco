@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { useCart } from "@/contexts/cart/CartContext";
+import { useCart } from "@/contexts/cart/useCart";
 import { ProductsService } from "@/services/products.service";
 import type { Product } from "@/types/Product";
 
@@ -93,8 +93,8 @@ export function ProductDetailPage() {
 
                     <button
                         type="button"
-                        onClick={() => addToCart(product.id)}
-                        disabled={isOutOfStock}
+                        onClick={() => addToCart(product.id, product.stock)}
+                        disabled={isOutOfStock || inCart >= product.stock}
                     >
                         {isOutOfStock ? "Sin stock" : "Agregar al carrito"}
                     </button>

@@ -2,7 +2,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { useCart } from "./CartContext";
+import { useCart } from "./useCart";
 
 describe("useCart", () => {
     it("debe lanzar un error si se utiliza fuera de CartProvider", () => {

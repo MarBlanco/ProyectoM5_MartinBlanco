@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CartProvider } from "@/contexts/cart/CartContext";
+import { CartProvider } from "@/contexts/cart/CartProvider";
 import { ProductsProvider } from "@/contexts/products/ProductsProvider";
 import { ProductsPage } from "@/pages/ProductsPage";
 import { ProductsService } from "@/services/products.service";

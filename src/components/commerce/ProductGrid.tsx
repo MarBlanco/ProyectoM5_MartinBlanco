@@ -1,5 +1,5 @@
 import { useProducts } from "../../contexts/products/useProducts";
-import { useCart } from "../../contexts/cart/CartContext";
+import { useCart } from "../../contexts/cart/useCart";
 import { ProductCard } from "./ProductCard";
 
 export function ProductGrid() {
@@ -12,7 +12,7 @@ export function ProductGrid() {
                 <ProductCard
                     key={product.id}
                     product={product}
-                    onAddToCart={addToCart}
+                    onAddToCart={() => addToCart(product.id, product.stock)}
                     layout="grid"
                     showPrice
                 />

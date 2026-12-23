@@ -4,7 +4,7 @@ import { ProductGrid } from "../components/commerce/ProductGrid";
 import { ProductSkeletons } from "../components/feedback/ProductSkeletons";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
-import { useCart } from "../contexts/cart/CartContext";
+import { useCart } from "../contexts/cart/useCart";
 import { useProducts } from "../contexts/products/useProducts";
 import { useDebounce } from "../hooks/useDebounce";
 
