@@ -2,10 +2,14 @@ import { Route, Routes } from "react-router-dom";
 
 import { Layout } from "@/components/layout/Layout";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { PendingPage } from "@/pages/PendingPage";
 import { PlaygroundPage } from "@/pages/PlaygroundPage";
 import { ProductsPage } from "@/pages/ProductsPage";
 import { SignInPage } from "@/pages/SignInPage";
 import { SignUpPage } from "@/pages/SignUpPage";
+
+import { ProtectedAdminRoute } from "./ProtectedAdminRoute";
+import { ProtectedUserRoute } from "./ProtectedUserRoute";
 
 export function AppRoutes() {
     return (
@@ -15,6 +19,14 @@ export function AppRoutes() {
                 <Route path="products" element={<ProductsPage />} />
                 <Route path="signin" element={<SignInPage />} />
                 <Route path="signup" element={<SignUpPage />} />
+                <Route element={<ProtectedUserRoute />}>
+                    <Route path="cart" element={<PendingPage title="Carrito" />} />
+                    <Route path="checkout" element={<PendingPage title="Checkout" />} />
+                    <Route path="orders" element={<PendingPage title="Mis órdenes" />} />
+                </Route>
+                <Route element={<ProtectedAdminRoute />}>
+                    <Route path="admin" element={<PendingPage title="Panel de administración" />} />
+                </Route>
                 {/* El playground solo existe en desarrollo. */}
                 {import.meta.env.DEV && (
                     <Route path="playground" element={<PlaygroundPage />} />

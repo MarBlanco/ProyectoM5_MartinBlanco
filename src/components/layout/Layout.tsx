@@ -1,18 +1,34 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 
+import { useAuth } from "@/contexts/auth/useAuth";
+
 export function Layout() {
+    const { user, loading, logout } = useAuth();
+
     return (
         <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col px-4">
-            <header className="flex items-center justify-between border-b border-gray-200 py-3">
+            <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 py-3">
                 <Link to="/" className="text-lg font-bold">
                     Patagonix Shop
                 </Link>
 
-                <nav aria-label="Principal" className="flex gap-4">
+                <nav aria-label="Principal" className="flex flex-wrap items-center gap-4">
                     <NavLink to="/products">Productos</NavLink>
                     {import.meta.env.DEV && (
                         <NavLink to="/playground">Playground</NavLink>
                     )}
+                    {user?.role === "admin" && <NavLink to="/admin">Panel</NavLink>}
+                    {!loading &&
+                        (user ? (
+                            <>
+                                <span>{user.displayName || user.email}</span>
+                                <button type="button" onClick={() => void logout()}>
+                                    Salir
+                                </button>
+                            </>
+                        ) : (
+                            <NavLink to="/signin">Ingresar</NavLink>
+                        ))}
                 </nav>
             </header>
 

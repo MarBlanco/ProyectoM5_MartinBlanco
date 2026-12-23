@@ -1,8 +1,10 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { useAuth } from "@/contexts/auth/useAuth";
 import { AppRoutes } from "@/routes/AppRoutes";
+import type { UserRole } from "@/types/User";
 
 // Las páginas con datos quedan fuera: acá se prueba solo el enrutado.
 vi.mock("@/pages/ProductsPage", () => ({
@@ -11,6 +13,26 @@ vi.mock("@/pages/ProductsPage", () => ({
 vi.mock("@/pages/PlaygroundPage", () => ({
     PlaygroundPage: () => <h1>Playground</h1>,
 }));
+
+vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: vi.fn() }));
+vi.mock("@/pages/SignInPage", () => ({
+    SignInPage: () => <h1>Pantalla de ingreso</h1>,
+}));
+
+function session(role?: UserRole | null, loading = false) {
+    vi.mocked(useAuth).mockReturnValue({
+        user: role === undefined ? null : { uid: "u1", email: "ana@mail.com", displayName: "Ana", role },
+        loading,
+        signUp: vi.fn(),
+        signIn: vi.fn(),
+        signInWithGoogle: vi.fn(),
+        logout: vi.fn(),
+    });
+}
+
+const heading = (name: string) => screen.queryByRole("heading", { name });
+
+beforeEach(() => session());
 
 function renderAt(path: string) {
     render(
@@ -31,5 +53,66 @@ describe("AppRoutes", () => {
         renderAt("/no-existe");
 
         expect(screen.getByRole("heading", { name: "Página no encontrada" })).toBeInTheDocument();
+    });
+});
+
+describe("rutas protegidas", () => {
+    it.each(["/cart", "/checkout", "/orders", "/admin"])("AC-7: un visitante en %s va al ingreso", (path) => {
+        renderAt(path);
+
+        expect(heading("Pantalla de ingreso")).toBeInTheDocument();
+    });
+
+    it("AC-8: un customer en /admin vuelve al inicio", () => {
+        session("customer");
+        renderAt("/admin");
+
+        expect(heading("Catálogo")).toBeInTheDocument();
+    });
+
+    it("deja entrar al admin", () => {
+        session("admin");
+        renderAt("/admin");
+
+        expect(heading("Panel de administración")).toBeInTheDocument();
+    });
+
+    it("AC-9: mientras carga el rol no redirige", () => {
+        session(undefined, true);
+        renderAt("/admin");
+
+        expect(screen.getByText("Verificando tu sesión...")).toBeInTheDocument();
+        expect(heading("Pantalla de ingreso")).not.toBeInTheDocument();
+    });
+
+    it("AC-10: sin rol válido no hay permisos", () => {
+        session(null);
+        renderAt("/orders");
+
+        expect(heading("Catálogo")).toBeInTheDocument();
+    });
+});
+
+describe("header", () => {
+    it("AC-11: un visitante ve Ingresar y no ve el panel", () => {
+        renderAt("/");
+
+        expect(screen.getByRole("link", { name: "Ingresar" })).toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Panel" })).not.toBeInTheDocument();
+    });
+
+    it("AC-11: un customer ve Salir y no ve el panel", () => {
+        session("customer");
+        renderAt("/");
+
+        expect(screen.getByRole("button", { name: "Salir" })).toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Panel" })).not.toBeInTheDocument();
+    });
+
+    it("AC-11: un admin ve el acceso al panel", () => {
+        session("admin");
+        renderAt("/");
+
+        expect(screen.getByRole("link", { name: "Panel" })).toBeInTheDocument();
     });
 });
