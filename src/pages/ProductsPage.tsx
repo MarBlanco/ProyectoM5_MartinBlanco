@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { ProductGrid } from "../components/commerce/ProductGrid";
-import { LoadingState } from "../components/feedback/LoadingState";
+import { ProductSkeletons } from "../components/feedback/ProductSkeletons";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
 import { useCart } from "../contexts/cart/CartContext";
@@ -29,7 +29,7 @@ export function ProductsPage() {
     const prefix = debouncedSearchText.trim().toLowerCase();
     const searchPrefix = prefix.length >= 2 ? prefix : undefined;
 
-    useEffect(() => {
+    const loadCatalog = useCallback(() => {
         void loadFirstPage({
             categoryId: selectedCategoryId || undefined,
             searchPrefix,
@@ -37,11 +37,19 @@ export function ProductsPage() {
         });
     }, [selectedCategoryId, searchPrefix, loadFirstPage]);
 
+    useEffect(loadCatalog, [loadCatalog]);
+
+    const hasFilters = searchText !== "" || selectedCategoryId !== "";
+
+    const clearFilters = () => {
+        setSearchText("");
+        setSelectedCategoryId("");
+    };
+
     return (
         <main>
             <header>
-                <h1>Henry E-commerce</h1>
-                <p>Catálogo de productos</p>
+                <h1>Catálogo de productos</h1>
             </header>
 
             <section>
@@ -83,9 +91,10 @@ export function ProductsPage() {
             </section>
 
             {loading ? (
-                <LoadingState />
-            ) : error ? (
-                <ErrorState message={error} />
+                <ProductSkeletons />
+            ) : error && products.length === 0 ? (
+                // Solo si no hay nada para mostrar: un fallo de "Cargar más" conserva la lista.
+                <ErrorState message={error} onRetry={loadCatalog} />
             ) : products.length === 0 ? (
                 <EmptyState
                     title={
@@ -94,6 +103,8 @@ export function ProductsPage() {
                             : "No hay productos disponibles"
                     }
                     description="Probá modificando la búsqueda o el filtro de categoría."
+                    actionLabel={hasFilters ? "Limpiar búsqueda" : undefined}
+                    onAction={clearFilters}
                 />
             ) : (
                 <>

@@ -14,7 +14,8 @@ interface ProductsProviderProps {
 
 export function ProductsProvider({ children }: ProductsProviderProps) {
     const [products, setProducts] = useState<Product[]>([]);
-    const [loading, setLoading] = useState(false);
+    // Empieza en true para no mostrar "sin productos" antes de la primera carga.
+    const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
