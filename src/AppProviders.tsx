@@ -1,8 +1,7 @@
-
 import type { ReactNode } from "react";
 
 import { AuthProvider } from "./contexts/auth/AuthContext";
-import { ProductsProvider } from "./contexts/products/ProductsContext";
+import { ProductsProvider } from "./contexts/products/ProductsProvider";
 import { CartProvider } from "./contexts/cart/CartContext";
 
 interface AppProvidersProps {

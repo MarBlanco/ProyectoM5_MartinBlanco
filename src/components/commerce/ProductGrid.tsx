@@ -1,5 +1,4 @@
-
-import { useProducts } from "../../contexts/products/ProductsContext";
+import { useProducts } from "../../contexts/products/useProducts";
 import { useCart } from "../../contexts/cart/CartContext";
 import { ProductCard } from "./ProductCard";
 

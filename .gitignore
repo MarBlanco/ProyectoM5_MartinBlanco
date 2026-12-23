@@ -53,3 +53,9 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# Credenciales privadas de Firebase
+scripts/*firebase-adminsdk*.json
+
+# Material del curso (no se publica)
+henry/

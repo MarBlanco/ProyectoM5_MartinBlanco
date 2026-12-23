@@ -1,42 +1,43 @@
 
-import { useState } from "react"; // Controla los estados locales.
-import { Button } from "../components/ui/Button"; // Botón reutilizable.
-import { ProductCard } from "../components/commerce/ProductCard"; // Tarjeta de producto.
-import { ProductGrid } from "../components/commerce/ProductGrid"; // Grilla de productos.
-import { Modal } from "../components/ui/Modal"; // Ventana emergente.
-import { LoadingState } from "../components/feedback/LoadingState"; // Estado de carga.
-import { EmptyState } from "../components/feedback/EmptyState"; // Estado vacío.
-import { ErrorState } from "../components/feedback/ErrorState"; // Estado de error.
-import type { Product } from "../types/Product"; // Tipo de producto.
+import { useState } from "react";
+import { Button } from "../components/ui/Button";
+import { ProductCard } from "../components/commerce/ProductCard";
+import { ProductGrid } from "../components/commerce/ProductGrid";
+import { Modal } from "../components/ui/Modal";
+import { LoadingState } from "../components/feedback/LoadingState";
+import { EmptyState } from "../components/feedback/EmptyState";
+import { ErrorState } from "../components/feedback/ErrorState";
+import type { Product } from "../types/Product";
 
-type ProductLayout = "grid" | "list"; // Variantes de ProductCard.
-type UIStatus = "loading" | "empty" | "error" | "success"; // Estados de la interfaz.
+type ProductLayout = "grid" | "list";
+type UIStatus = "loading" | "empty" | "error" | "success";
 
-// Página para visualizar y probar los componentes reutilizables de L3.
 export function PlaygroundPage() {
-    const [isModalOpen, setIsModalOpen] = useState(false); // Controla el Modal.
-    const [layout, setLayout] = useState<ProductLayout>("grid"); // Controla el layout.
-    const [status, setStatus] = useState<UIStatus>("success"); // Controla el estado UI.
+    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [layout, setLayout] = useState<ProductLayout>("grid");
+    const [status, setStatus] = useState<UIStatus>("success");
 
     const product: Product = {
         id: "playground-1",
         name: "Producto de prueba",
+        nameLower: "producto de prueba",
         description: "Descripción del producto de prueba.",
         price: 25000,
         stock: 10,
         category: "Accesorios",
+        categoryId: "accesorios",
         rating: 4.5,
         imageUrl: "",
     };
 
-    const products: Product[] = status === "success" ? [product] : []; // Datos simulados.
+    const products: Product[] = status === "success" ? [product] : [];
 
     const handleAddToCart = (productId: string) => {
         console.log("Producto agregado:", productId);
     };
 
     const handleRetry = () => {
-        setStatus("success"); // Simula una recuperación exitosa.
+        setStatus("success");
     };
 
     return (
