@@ -1,4 +1,6 @@
 
+import { Link } from "react-router-dom";
+
 import "./ProductCard.css";
 import type { Product } from "../../types/Product";
 
@@ -34,7 +36,11 @@ export function ProductCard(props: ProductCardProps) {
 
     return (
         <article className={`product-card product-card--${layout}`}>
-            <h3>{product.name}</h3>
+            <h3>
+                <Link to={`/products/${product.id}`} className="underline">
+                    {product.name}
+                </Link>
+            </h3>
 
             {showDescription && <p>{product.description}</p>}
 

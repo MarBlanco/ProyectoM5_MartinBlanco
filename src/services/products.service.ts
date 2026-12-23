@@ -1,6 +1,8 @@
 import {
     collection,
+    doc,
     endAt,
+    getDoc,
     getDocs,
     limit,
     orderBy,
@@ -47,6 +49,13 @@ const mapProduct = (document: DocumentSnapshot): Product => {
 };
 
 export const ProductsService = {
+    /** Devuelve null si no existe un producto con ese id. */
+    async getProduct(productId: string): Promise<Product | null> {
+        const snapshot = await getDoc(doc(db, "products", productId));
+
+        return snapshot.exists() ? mapProduct(snapshot) : null;
+    },
+
     async listProducts(params: ProductQueryParams): Promise<ProductsResult> {
         const productsRef = collection(db, "products");
 

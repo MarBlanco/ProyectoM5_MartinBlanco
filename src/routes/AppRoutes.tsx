@@ -4,6 +4,7 @@ import { Layout } from "@/components/layout/Layout";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { PendingPage } from "@/pages/PendingPage";
 import { PlaygroundPage } from "@/pages/PlaygroundPage";
+import { ProductDetailPage } from "@/pages/ProductDetailPage";
 import { ProductsPage } from "@/pages/ProductsPage";
 import { SignInPage } from "@/pages/SignInPage";
 import { SignUpPage } from "@/pages/SignUpPage";
@@ -17,6 +18,7 @@ export function AppRoutes() {
             <Route element={<Layout />}>
                 <Route index element={<ProductsPage />} />
                 <Route path="products" element={<ProductsPage />} />
+                <Route path="products/:productId" element={<ProductDetailPage />} />
                 <Route path="signin" element={<SignInPage />} />
                 <Route path="signup" element={<SignUpPage />} />
                 <Route element={<ProtectedUserRoute />}>
