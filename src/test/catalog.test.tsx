@@ -12,6 +12,7 @@ import { makeProduct } from "./fixtures";
 vi.mock("@/services/products.service", () => ({
     ProductsService: { listProducts: vi.fn() },
 }));
+vi.mock("@/services/cart.service", () => ({ CartService: {} }));
 vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: () => ({ user: null }) }));
 
 const list = vi.mocked(ProductsService.listProducts);

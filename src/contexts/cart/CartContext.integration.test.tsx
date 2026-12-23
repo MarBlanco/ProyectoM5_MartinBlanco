@@ -17,6 +17,10 @@ const testUser: User = {
     role: "customer",
 };
 
+vi.mock("@/services/cart.service", () => ({
+    CartService: { loadCart: () => Promise.resolve(null), saveCart: () => Promise.resolve() },
+}));
+
 vi.mock("@/services/auth.service", () => ({
     subscribeToAuth: () => () => {},
     signIn: () => Promise.resolve(testUser),

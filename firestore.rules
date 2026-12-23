@@ -40,6 +40,10 @@ service cloud.firestore {
       );
     }
 
-    // carts y orders se agregan con sus tickets; lo no declarado queda denegado.
+    match /carts/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // orders se agrega con su ticket; lo no declarado queda denegado.
   }
 }

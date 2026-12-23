@@ -11,6 +11,7 @@ import { makeProduct } from "./fixtures";
 vi.mock("@/services/products.service", () => ({
     ProductsService: { getProduct: vi.fn() },
 }));
+vi.mock("@/services/cart.service", () => ({ CartService: {} }));
 vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: () => ({ user: null }) }));
 
 const get = vi.mocked(ProductsService.getProduct);

@@ -17,6 +17,8 @@ vi.mock("@/pages/PlaygroundPage",() => ({
     PlaygroundPage: () => <h1>Playground</h1>,
 }));
 
+vi.mock("@/contexts/cart/useCart", () => ({ useCart: () => ({ total: 3 }) }));
+vi.mock("@/pages/CartPage", () => ({ CartPage: () => <h1>Carrito</h1> }));
 vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: vi.fn() }));
 vi.mock("@/pages/SignInPage", () => ({
     SignInPage: () => <h1>Pantalla de ingreso</h1>,
@@ -97,6 +99,12 @@ describe("rutas protegidas", () => {
 });
 
 describe("header", () => {
+    it("AC-25: muestra la cantidad de unidades del carrito", () => {
+        renderAt("/");
+
+        expect(screen.getByRole("link", { name: "Carrito (3)" })).toBeInTheDocument();
+    });
+
     it("AC-11: un visitante ve Ingresar y no ve el panel", () => {
         renderAt("/");
 

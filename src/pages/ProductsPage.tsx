@@ -4,13 +4,10 @@ import { ProductGrid } from "../components/commerce/ProductGrid";
 import { ProductSkeletons } from "../components/feedback/ProductSkeletons";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
-import { useCart } from "../contexts/cart/useCart";
 import { useProducts } from "../contexts/products/useProducts";
 import { useDebounce } from "../hooks/useDebounce";
 
 export function ProductsPage() {
-    const { total, clearCart } = useCart();
-
     const {
         products,
         loading,
@@ -51,15 +48,6 @@ export function ProductsPage() {
             <header>
                 <h1>Catálogo de productos</h1>
             </header>
-
-            <section>
-                <h2>Tu carrito</h2>
-                <p>Total de unidades: {total}</p>
-
-                <button onClick={clearCart} disabled={total === 0}>
-                    Vaciar carrito
-                </button>
-            </section>
 
             <section aria-label="Filtros del catálogo">
                 <label htmlFor="product-search">

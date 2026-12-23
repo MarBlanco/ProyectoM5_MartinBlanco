@@ -1,9 +1,11 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { useAuth } from "@/contexts/auth/useAuth";
+import { useCart } from "@/contexts/cart/useCart";
 
 export function Layout() {
     const { user, loading, logout } = useAuth();
+    const { total } = useCart();
 
     return (
         <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col px-4">
@@ -14,6 +16,7 @@ export function Layout() {
 
                 <nav aria-label="Principal" className="flex flex-wrap items-center gap-4">
                     <NavLink to="/products">Productos</NavLink>
+                    <NavLink to="/cart">Carrito ({total})</NavLink>
                     {import.meta.env.DEV && (
                         <NavLink to="/playground">Playground</NavLink>
                     )}
