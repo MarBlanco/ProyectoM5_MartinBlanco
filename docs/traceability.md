@@ -1,0 +1,22 @@
+# Trazabilidad con la rúbrica
+
+Objetivo: nivel "Excepcional" en cada fila.
+
+| Criterio | Qué pide el nivel máximo | Requisitos | Tickets | Evidencia | Estado hoy |
+|---|---|---|---|---|---|
+| Arquitectura | Capas claras, TypeScript sin `any` | RNF-01 | T03 | build, lint, README | Parcial |
+| Autenticación | Email y Google, persistencia, rutas, roles | RF-01, RF-02 | T06 a T09 | tests de `useAuth` y guards | Solo login en memoria |
+| Estado global | Contexts separados, reducers, hooks | RF-05 | T06, T12 | tests del reducer y hooks | Sin reducer |
+| Funciones core | Filtros, debounce, checkout, órdenes | RF-03 a RF-07 (incluye AC-50 y 51) | T10 a T15 | tests de flujo y demo | Solo catálogo |
+| Panel admin | CRUD, uploads, filtros, diseño propio | RF-08, RF-10 | T16 a T18, T20 | demo | No existe |
+| Firebase | `where`, `limit`, `onSnapshot`, reglas | RNF-05, AC-47 | T09, T10, T15, T20 | reglas y pruebas | Parcial, sin reglas |
+| S3 y Functions | Flujo completo y seguro | RF-09 | T19 | test con mocks y demo | No existe |
+| UI y UX | Mobile-first, estados, reutilizables | RNF-02, RNF-03 | T21 | capturas | Parcial |
+| Testing | Hooks, reducers, componentes y flujos | RNF-06, RNF-09 | cada ticket, T22 | salida de `npm test` | 2 tests |
+| Uso de IA | Arquitectura, testing, debugging, reviews | RNF-08 | T04, T24 | bitácora en README | Sin bitácora |
+| Deploy y seguridad | Producción estable, secretos protegidos | RNF-04, RNF-07 | T05, T23 | URL y checklist | Sin deploy |
+| Extra | Al menos una opción | AC-15 | T10 (T25 opcional) | demo | Paginación parcial |
+
+## Soft skills de la defensa
+
+Puntualidad, entorno ordenado, cámara encendida, herramientas probadas antes, discurso fluido y respuestas a lo que se pregunta. Se ensaya en el sprint 6.
