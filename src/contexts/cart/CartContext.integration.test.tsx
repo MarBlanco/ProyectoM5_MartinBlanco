@@ -1,18 +1,26 @@
 
 import type { ReactNode } from "react";
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { AuthProvider, useAuth } from "../auth/AuthContext";
+import { AuthProvider } from "../auth/AuthProvider";
+import { useAuth } from "../auth/useAuth";
 import { CartProvider, useCart } from "./CartContext";
 
 import type { User } from "../../types/User";
 
 const testUser: User = {
-    id: "u1",
-    name: "Martin",
+    uid: "u1",
+    displayName: "Martin",
     email: "martin@email.com",
+    role: "customer",
 };
+
+vi.mock("@/services/auth.service", () => ({
+    subscribeToAuth: () => () => {},
+    signIn: () => Promise.resolve(testUser),
+    signOutUser: () => Promise.resolve(),
+}));
 
 function wrapper({ children }: { children: ReactNode }) {
     return (
@@ -23,7 +31,7 @@ function wrapper({ children }: { children: ReactNode }) {
 }
 
 describe("Integración AuthContext + CartContext", () => {
-    it("debe vaciar el carrito cuando el usuario cierra sesión", () => {
+    it("debe vaciar el carrito cuando el usuario cierra sesión", async () => {
         const { result } = renderHook(
             () => ({
                 auth: useAuth(),
@@ -33,9 +41,7 @@ describe("Integración AuthContext + CartContext", () => {
         );
 
         // Iniciamos sesión.
-        act(() => {
-            result.current.auth.login(testUser);
-        });
+        await act(() => result.current.auth.signIn("martin@email.com", "secreto1"));
 
         // Agregamos un producto.
         act(() => {
@@ -45,12 +51,10 @@ describe("Integración AuthContext + CartContext", () => {
         expect(result.current.cart.items).toHaveLength(1);
 
         // Cerramos sesión.
-        act(() => {
-            result.current.auth.logout();
-        });
+        await act(() => result.current.auth.logout());
 
         // Comprobamos que el carrito quedó vacío.
         expect(result.current.cart.items).toHaveLength(0);
-        expect(result.current.auth.isAuthenticated).toBe(false);
+        expect(result.current.auth.user).toBeNull();
     });
 });

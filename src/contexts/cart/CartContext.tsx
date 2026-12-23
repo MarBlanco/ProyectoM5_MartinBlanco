@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import type { CartItem } from "../../types/CartItem";
-import { useAuth } from "../auth/AuthContext";
+import { useAuth } from "../auth/useAuth";
 
 interface CartContextType {
     items: CartItem[];
@@ -33,7 +33,7 @@ export function CartProvider({ children }: CartProviderProps) {
 
     const [carts, setCarts] = useState<Record<string, CartItem[]>>({});
 
-    const cartKey = user?.id ?? "guest";
+    const cartKey = user?.uid ?? "guest";
     const items = carts[cartKey] ?? [];
 
     const addToCart = (productId: string) => {

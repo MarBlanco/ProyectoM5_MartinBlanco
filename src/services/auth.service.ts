@@ -1,0 +1,84 @@
+import {
+    createUserWithEmailAndPassword,
+    GoogleAuthProvider,
+    onAuthStateChanged,
+    signInWithEmailAndPassword,
+    signInWithPopup,
+    signOut,
+    updateProfile,
+    type User as FirebaseUser,
+} from "firebase/auth";
+import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
+
+import { auth, db } from "@/config/firebase";
+import type { User, UserRole } from "@/types/User";
+
+function toRole(value: unknown): UserRole | null {
+    return value === "customer" || value === "admin" ? value : null;
+}
+
+function toUser(firebaseUser: FirebaseUser, data?: Record<string, unknown>): User {
+    const storedName = typeof data?.displayName === "string" ? data.displayName : "";
+
+    return {
+        uid: firebaseUser.uid,
+        email: firebaseUser.email ?? "",
+        displayName: storedName || firebaseUser.displayName || "",
+        role: toRole(data?.role),
+    };
+}
+
+// Lee el perfil sin crear nada. Se usa al restaurar una sesión.
+export async function readProfile(firebaseUser: FirebaseUser): Promise<User> {
+    const snapshot = await getDoc(doc(db, "users", firebaseUser.uid));
+
+    return toUser(firebaseUser, snapshot.data());
+}
+
+// Crea users/{uid} como customer solo si todavía no existe.
+export async function ensureProfile(firebaseUser: FirebaseUser, name?: string): Promise<User> {
+    const reference = doc(db, "users", firebaseUser.uid);
+    const snapshot = await getDoc(reference);
+
+    if (snapshot.exists()) {
+        return toUser(firebaseUser, snapshot.data());
+    }
+
+    const profile = {
+        uid: firebaseUser.uid,
+        email: firebaseUser.email ?? "",
+        displayName: name ?? firebaseUser.displayName ?? "",
+        role: "customer",
+    };
+
+    await setDoc(reference, { ...profile, createdAt: serverTimestamp() });
+
+    return toUser(firebaseUser, profile);
+}
+
+export async function signUp(name: string, email: string, password: string): Promise<User> {
+    const { user } = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(user, { displayName: name });
+
+    return ensureProfile(user, name);
+}
+
+export async function signIn(email: string, password: string): Promise<User> {
+    const { user } = await signInWithEmailAndPassword(auth, email, password);
+
+    return ensureProfile(user);
+}
+
+export async function signInWithGoogle(): Promise<User> {
+    const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
+
+    return ensureProfile(user);
+}
+
+export function signOutUser(): Promise<void> {
+    return signOut(auth);
+}
+
+export function subscribeToAuth(callback: (firebaseUser: FirebaseUser | null) => void) {
+    return onAuthStateChanged(auth, callback);
+}

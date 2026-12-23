@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { BrowserRouter } from "react-router-dom";
 
-import { AuthProvider } from "./auth/AuthContext";
+import { AuthProvider } from "./auth/AuthProvider";
 import { CartProvider } from "./cart/CartContext";
 import { ProductsProvider } from "./products/ProductsProvider";
 

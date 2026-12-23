@@ -1,10 +1,10 @@
-// define la estructura de un usuario registrado o autenticado en nuestro E-commerce
-// User representa los datos básicos del usuario
-// Sirve para que AuthContext pueda manejar informacion del usuario
+export type UserRole = "customer" | "admin";
 
-
+// Usuario de la app: identidad de Firebase Auth más el rol guardado en users/{uid}.
 export interface User {
-    id: string;
-    name: string;
+    uid: string;
     email: string;
+    displayName: string;
+    // null: sin documento o con un rol inválido, por lo tanto sin permisos.
+    role: UserRole | null;
 }
