@@ -1,18 +1,19 @@
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 
 import { db } from "@/config/firebase";
-import { parseCartItems } from "@/utils/cartStorage";
-import type { CartItem } from "@/types/CartItem";
+import type { CartItem, CartItemRef } from "@/types/cartItem.types";
+import { parseCartRefs, toCartRefs } from "@/utils/cartStorage";
 
-export const CartService = {
-    /** Devuelve null si el usuario todavía no tiene carrito en la nube. */
-    async loadCart(userId: string): Promise<CartItem[] | null> {
-        const snapshot = await getDoc(doc(db, "carts", userId));
+/** Devuelve null si el usuario todavía no tiene carrito en la nube. */
+export async function loadCart(userId: string): Promise<CartItemRef[] | null> {
+    const snapshot = await getDoc(doc(db, "carts", userId));
 
-        return snapshot.exists() ? parseCartItems(snapshot.data().items) : null;
-    },
+    return snapshot.exists() ? parseCartRefs(snapshot.data().items) : null;
+}
 
-    async saveCart(userId: string, items: CartItem[]): Promise<void> {
-        await setDoc(doc(db, "carts", userId), { items, updatedAt: serverTimestamp() });
-    },
-};
+export async function saveCart(userId: string, items: CartItem[]): Promise<void> {
+    await setDoc(doc(db, "carts", userId), {
+        items: toCartRefs(items),
+        updatedAt: serverTimestamp(),
+    });
+}

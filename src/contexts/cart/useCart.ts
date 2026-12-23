@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { CartContext } from "./CartContext";
 
-export function useCart() {
+export const useCart = () => {
     const context = useContext(CartContext);
 
     if (!context) {
@@ -9,4 +9,4 @@ export function useCart() {
     }
 
     return context;
-}
+};

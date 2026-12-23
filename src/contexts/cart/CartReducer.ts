@@ -1,46 +1,55 @@
-import type { CartItem } from "@/types/CartItem";
+import type { CartAction, CartState } from "./CartContext.types";
 
-export type CartAction =
-    | { type: "add"; productId: string; stock: number; addedAt: number }
-    | { type: "setQuantity"; productId: string; quantity: number; stock: number }
-    | { type: "remove"; productId: string }
-    | { type: "clear" };
+export const initialState: CartState = { items: [] };
 
-// Función pura: recibe los ítems y una acción y devuelve ítems nuevos, sin mutar.
-export function cartReducer(items: CartItem[], action: CartAction): CartItem[] {
+// Función pura: mismo estado y acción, mismo resultado. No muta.
+export function cartReducer(state: CartState, action: CartAction): CartState {
     switch (action.type) {
-        case "add": {
-            const existing = items.find((item) => item.productId === action.productId);
+        case "ADD_ITEM_TO_CART": {
+            const product = action.payload;
+            const existing = state.items.find((item) => item.product.id === product.id);
 
-            if ((existing?.quantity ?? 0) >= action.stock) return items;
+            // No se puede superar el stock.
+            if ((existing?.quantity ?? 0) >= product.stock) return state;
 
-            if (!existing) {
-                return [...items, { productId: action.productId, quantity: 1, addedAt: action.addedAt }];
+            if (existing) {
+                return {
+                    ...state,
+                    items: state.items.map((item) =>
+                        item === existing ? { product, quantity: item.quantity + 1 } : item
+                    ),
+                };
             }
 
-            return items.map((item) =>
-                item === existing ? { ...item, quantity: item.quantity + 1 } : item
-            );
+            return { ...state, items: [...state.items, { product, quantity: 1 }] };
         }
-        case "setQuantity": {
-            if (!Number.isInteger(action.quantity)) return items;
-
-            const quantity = Math.min(action.quantity, action.stock);
-
-            if (quantity <= 0) {
-                return items.filter((item) => item.productId !== action.productId);
-            }
-
-            return items.map((item) =>
-                item.productId === action.productId ? { ...item, quantity } : item
+        case "DECREMENT_QUANTITY":
+            return {
+                ...state,
+                items: state.items
+                    .map((item) =>
+                        item.product.id === action.payload
+                            ? { ...item, quantity: item.quantity - 1 }
+                            : item
+                    )
+                    .filter((item) => item.quantity > 0),
+            };
+        case "REMOVE_ITEM_FROM_CART":
+            return {
+                ...state,
+                items: state.items.filter((item) => item.product.id !== action.payload),
+            };
+        case "LOAD_CART": {
+            // Conserva lo que se agregó mientras se cargaba.
+            const added = state.items.filter(
+                (item) => !action.payload.some((loaded) => loaded.product.id === item.product.id)
             );
+
+            return { ...state, items: [...action.payload, ...added] };
         }
-        case "remove":
-            return items.filter((item) => item.productId !== action.productId);
-        case "clear":
-            return [];
+        case "CLEAR_CART":
+            return { ...state, items: [] };
+        default:
+            return state;
     }
 }
-
-export const countUnits = (items: CartItem[]) =>
-    items.reduce((total, item) => total + item.quantity, 0);

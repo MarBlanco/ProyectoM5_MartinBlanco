@@ -1,79 +1,167 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 
-import { OrdersService } from "@/services/orders.service";
-import type { CartItem } from "@/types/CartItem";
-import type { Order } from "@/types/Order";
+import {
+    createOrderFromCart,
+    getOrderById,
+    getOrdersByUser,
+    newOrderId,
+    StockError,
+} from "@/services/orders.service";
+import type { CartItem } from "@/types/cartItem.types";
+import type { Order, OrderItem } from "@/types/order.types";
 import { useAuth } from "../auth/useAuth";
 import { OrdersContext } from "./OrdersContext";
 
+interface State {
+    // Dueño de los datos: al cambiar de sesión dejan de mostrarse.
+    userId: string | null;
+    userOrders: Order[] | null;
+    currentOrder: Order | null;
+    loadedOrderId: string | null;
+    error: string | null;
+}
+
+const initialState: State = {
+    userId: null,
+    userOrders: null,
+    currentOrder: null,
+    loadedOrderId: null,
+    error: null,
+};
+
+const toOrderItem = ({ product, quantity }: CartItem): OrderItem => ({
+    productId: product.id,
+    name: product.name,
+    price: product.price,
+    imageUrl: product.imageUrl,
+    categoryId: product.categoryId,
+    quantity,
+});
+
 export function OrdersProvider({ children }: { children: ReactNode }) {
     const { user } = useAuth();
-    const [placing, setPlacing] = useState(false);
+    const userId = user?.uid ?? null;
+
+    const [state, setState] = useState<State>(initialState);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Los ref cambian al instante: un doble clic no llega a crear dos órdenes.
     const busyRef = useRef(false);
     // Se conserva si la compra falla, para reintentar sin duplicar.
     const attemptRef = useRef<{ userId: string; orderId: string } | null>(null);
 
-    const userId = user?.uid;
+    // Aplica cambios sobre los datos del usuario actual.
+    const update = useCallback(
+        (changes: Partial<State>) =>
+            setState((prev) => ({
+                ...(prev.userId === userId ? prev : initialState),
+                ...changes,
+                userId,
+            })),
+        [userId]
+    );
 
-    // La lista recuerda de quién es: al cambiar de sesión deja de mostrarse.
-    const [list, setList] = useState<{ userId: string; orders: Order[]; error: string | null } | null>(null);
-    const [loading, setLoading] = useState(false);
-    const current = list && list.userId === userId ? list : null;
-
-    const loadOrders = useCallback(async () => {
+    const loadUserOrders = useCallback(async () => {
         if (!userId) return;
 
-        setLoading(true);
+        setIsLoading(true);
+        update({ error: null });
 
         try {
-            setList({ userId, orders: await OrdersService.listOrders(userId), error: null });
+            update({ userOrders: await getOrdersByUser(userId) });
         } catch (error) {
             console.error("Error al cargar las órdenes:", error);
-            setList({ userId, orders: [], error: "No se pudieron cargar tus órdenes." });
+            update({ userOrders: [], error: "No se pudieron cargar tus órdenes." });
         } finally {
-            setLoading(false);
+            setIsLoading(false);
         }
-    }, [userId]);
+    }, [userId, update]);
 
-    const placeOrder = useCallback(
+    const loadOrder = useCallback(
+        async (orderId: string) => {
+            setIsLoading(true);
+
+            let order: Order | null = null;
+            try {
+                order = await getOrderById(orderId);
+            } catch (error) {
+                // Una orden ajena la rechazan las reglas: se muestra igual que una inexistente.
+                console.error("Error al cargar la orden:", error);
+            }
+
+            update({ currentOrder: order, loadedOrderId: orderId });
+            setIsLoading(false);
+        },
+        [update]
+    );
+
+    const createOrder = useCallback(
         async (items: CartItem[]) => {
             if (busyRef.current || !userId || items.length === 0) return null;
 
             busyRef.current = true;
-            setPlacing(true);
+            setIsSubmitting(true);
+            update({ error: null });
 
             if (attemptRef.current?.userId !== userId) {
-                attemptRef.current = { userId, orderId: OrdersService.newOrderId() };
+                attemptRef.current = { userId, orderId: newOrderId() };
             }
-            const { orderId } = attemptRef.current;
 
             try {
-                await OrdersService.createOrder(orderId, userId, items);
+                const orderItems = items.map(toOrderItem);
+                const orderId = await createOrderFromCart(
+                    {
+                        userId,
+                        items: orderItems,
+                        total: orderItems.reduce((sum, item) => sum + item.price * item.quantity, 0),
+                    },
+                    attemptRef.current.orderId
+                );
                 attemptRef.current = null;
                 return orderId;
+            } catch (error) {
+                console.error("Error al crear la orden:", error);
+                update({
+                    error:
+                        error instanceof StockError
+                            ? error.message
+                            : "No se pudo completar la compra. Tu carrito sigue guardado.",
+                });
+                return null;
             } finally {
                 busyRef.current = false;
-                setPlacing(false);
+                setIsSubmitting(false);
             }
         },
-        [userId]
+        [userId, update]
     );
 
-    return (
-        <OrdersContext.Provider
-            value={{
-                orders: current?.orders ?? [],
-                // Sin lista propia todavía no se sabe si está vacía.
-                loading: loading || (Boolean(userId) && !current),
-                error: current?.error ?? null,
-                loadOrders,
-                placing,
-                placeOrder,
-            }}
-        >
-            {children}
-        </OrdersContext.Provider>
+    const clearCurrentOrder = useCallback(
+        () => update({ currentOrder: null, loadedOrderId: null }),
+        [update]
     );
+    const clearOrders = useCallback(() => setState(initialState), []);
+    const clearError = useCallback(() => update({ error: null }), [update]);
+
+    const value = useMemo(() => {
+        const mine = state.userId === userId ? state : initialState;
+
+        return {
+            userOrders: mine.userOrders,
+            currentOrder: mine.currentOrder,
+            loadedOrderId: mine.loadedOrderId,
+            isLoading,
+            isSubmitting,
+            error: mine.error,
+            loadUserOrders,
+            loadOrder,
+            createOrder,
+            clearCurrentOrder,
+            clearOrders,
+            clearError,
+        };
+    }, [state, userId, isLoading, isSubmitting, loadUserOrders, loadOrder, createOrder, clearCurrentOrder, clearOrders, clearError]);
+
+    return <OrdersContext.Provider value={value}>{children}</OrdersContext.Provider>;
 }

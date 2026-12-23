@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LoadingState } from "@/components/feedback/LoadingState";
+import { Button } from "@/components/ui/Button";
+import { Title } from "@/components/ui/Title";
 import { useCart } from "@/contexts/cart/useCart";
-import { ProductsService } from "@/services/products.service";
-import type { Product } from "@/types/Product";
+import { getProductById } from "@/services/products.service";
+import type { Product } from "@/types/product.types";
+import { formatPrice } from "@/utils/formatPrice";
 
 interface LoadResult {
     requestId: string;
@@ -14,39 +18,37 @@ interface LoadResult {
 }
 
 export function ProductDetailPage() {
-    const { productId = "" } = useParams();
+    const { id = "" } = useParams();
     const { items, addToCart } = useCart();
     const [attempt, setAttempt] = useState(0);
     const [result, setResult] = useState<LoadResult | null>(null);
 
     // Cambia con el id o al reintentar: mientras no coincida, se está cargando.
-    const requestId = `${productId}:${attempt}`;
+    const requestId = `${id}:${attempt}`;
 
     useEffect(() => {
-        let active = true;
+        let cancelled = false;
 
-        ProductsService.getProduct(productId)
+        getProductById(id)
             .then((product) => {
-                if (active) setResult({ requestId, product, failed: false });
+                if (!cancelled) setResult({ requestId, product, failed: false });
             })
             .catch((error: unknown) => {
-                console.error("Error al cargar el producto:", error);
-                if (active) setResult({ requestId, product: null, failed: true });
+                console.error("Error al consultar el producto:", error);
+                if (!cancelled) setResult({ requestId, product: null, failed: true });
             });
 
         return () => {
-            active = false;
+            cancelled = true;
         };
-    }, [productId, requestId]);
+    }, [id, requestId]);
 
-    if (result?.requestId !== requestId) {
-        return <LoadingState message="Cargando producto..." />;
-    }
+    if (result?.requestId !== requestId) return <LoadingState message="Cargando producto..." />;
 
     if (result.failed) {
         return (
             <ErrorState
-                message="No se pudo cargar el producto."
+                message="Error al consultar el producto."
                 onRetry={() => setAttempt((current) => current + 1)}
             />
         );
@@ -56,17 +58,16 @@ export function ProductDetailPage() {
 
     if (!product) {
         return (
-            <main className="flex flex-col items-start gap-3">
-                <h1>Producto no encontrado</h1>
+            <EmptyState title="Producto no encontrado">
                 <Link to="/products" className="underline">
                     Volver al catálogo
                 </Link>
-            </main>
+            </EmptyState>
         );
     }
 
     const isOutOfStock = product.stock === 0;
-    const inCart = items.find((item) => item.productId === product.id)?.quantity ?? 0;
+    const inCart = items.find((item) => item.product.id === product.id)?.quantity ?? 0;
 
     return (
         <main className="flex flex-col gap-4">
@@ -84,24 +85,16 @@ export function ProductDetailPage() {
                 )}
 
                 <div className="flex flex-col items-start gap-3">
-                    <h1>{product.name}</h1>
+                    <Title>{product.name}</Title>
                     <p>{product.description}</p>
-                    <p className="text-2xl font-bold">
-                        ${product.price.toLocaleString("es-AR")}
-                    </p>
+                    <p className="text-2xl font-bold">{formatPrice(product.price)}</p>
                     <p>Stock disponible: {product.stock}</p>
 
-                    <button
-                        type="button"
-                        onClick={() => addToCart(product.id, product.stock)}
-                        disabled={isOutOfStock || inCart >= product.stock}
-                    >
+                    <Button disabled={isOutOfStock || inCart >= product.stock} onClick={() => addToCart(product)}>
                         {isOutOfStock ? "Sin stock" : "Agregar al carrito"}
-                    </button>
+                    </Button>
 
-                    <p aria-live="polite">
-                        {inCart > 0 && `En tu carrito: ${inCart}`}
-                    </p>
+                    <p aria-live="polite">{inCart > 0 && `En tu carrito: ${inCart}`}</p>
                 </div>
             </article>
         </main>

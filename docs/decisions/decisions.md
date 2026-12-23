@@ -14,3 +14,4 @@ Sirve para la defensa: cada decisión con su motivo y lo que se descartó.
 | ADR-008 | ID de orden generado antes de escribir | Aceptada | Un reintento encuentra la orden ya creada y no vuelve a descontar stock | `addDoc` en cada intento |
 | ADR-009 | Checkout con `runTransaction` en el front | Aceptada | Es como lo hace el profe; orden y stock quedan juntos. Trabajo académico sin plata real: se acepta que un usuario con sesión pueda bajar stock o alterar precios por fuera de la app, y se documenta en el README | Función serverless con Firebase Admin que crea la orden: más segura, queda como mejora |
 | ADR-010 | Estructura de contextos y rutas como en clase | Aceptada | Facilita estudiar y defender con los videos | Organización por features |
+| ADR-011 | Estructura, nombres y contratos como en las clases en vivo | Aceptada | Es lo que se estudia para la defensa y para el cambio en vivo | Mantener nombres y contratos propios |

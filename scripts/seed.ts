@@ -1,5 +1,5 @@
-const { initializeApp, applicationDefault, deleteApp } = require("firebase-admin/app");
-const { getFirestore } = require("firebase-admin/firestore");
+import { applicationDefault, deleteApp, initializeApp } from "firebase-admin/app";
+import { getFirestore } from "firebase-admin/firestore";
 
 // La clave de servicio se indica con GOOGLE_APPLICATION_CREDENTIALS (ruta al JSON, fuera del repo).
 const app = initializeApp({

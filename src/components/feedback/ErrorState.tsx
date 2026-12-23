@@ -1,22 +1,15 @@
+import { Button } from "@/components/ui/Button";
 
 interface ErrorStateProps {
     message: string;
-    onRetry?: () => void;
+    onRetry: () => void;
 }
 
-export function ErrorState({
-    message,
-    onRetry,
-}: ErrorStateProps) {
+export function ErrorState({ message, onRetry }: ErrorStateProps) {
     return (
-        <div className="error-state">
+        <div role="alert" className="flex flex-col items-start gap-3 py-4">
             <p>{message}</p>
-
-            {onRetry && (
-                <button onClick={onRetry}>
-                    Intentar nuevamente
-                </button>
-            )}
+            <Button onClick={onRetry}>Intentar nuevamente</Button>
         </div>
     );
 }

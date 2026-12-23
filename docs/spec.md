@@ -46,9 +46,9 @@ No entra: pago real, envíos, facturación, recuperación de contraseña, gesti�
 - AC-12 La lista se lee de Firestore, con skeletons mientras carga.
 - AC-13 Se puede filtrar por categoría.
 - AC-14 La búsqueda por nombre usa debounce de 400 ms y desde 2 caracteres.
-- AC-15 "Cargar más" agrega la página siguiente sin duplicar (extra: paginación con `limit` y `startAfter`).
+- AC-15 "Anterior" y "Siguiente" cambian de página con cursores; se puede elegir el tamaño (extra: paginación con `limit` y `startAfter`).
 - AC-16 Sin resultados se muestra un mensaje con la opción de limpiar la búsqueda.
-- AC-17 Si falla la primera carga hay "Reintentar". Si falla "Cargar más", la lista visible se conserva.
+- AC-17 Si falla la consulta se muestra el error con "Intentar nuevamente".
 
 ### RF-04 Detalle de producto (EF, CO)
 - AC-18 `/products/:id` muestra imagen, nombre, descripción, precio y stock, y permite agregar al carrito.

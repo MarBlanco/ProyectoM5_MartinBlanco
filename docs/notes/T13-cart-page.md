@@ -7,7 +7,7 @@ Página del carrito, número en el header, guardado en `localStorage` y en `cart
 Lectura 5. Minuto del video: _completar en el repaso_.
 
 ## Líneas clave del código
-- En la nube se guarda `productId` y cantidad; precio y stock se leen del producto.
+- El ítem es `{ product, quantity }`; en la nube se guardan solo `productId` y cantidad (video 6).
 - `ready` evita guardar un carrito vacío antes de terminar de cargar.
 - `cloud: false` evita pisar la nube si la lectura falló.
 - Al ingresar, el carrito de visitante se une al del usuario (queda la cantidad mayor).

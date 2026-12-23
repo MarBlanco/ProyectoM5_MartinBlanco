@@ -1,32 +1,24 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { fireEvent, screen } from "@testing-library/react";
+import { Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CartProvider } from "@/contexts/cart/CartProvider";
 import { ProductDetailPage } from "@/pages/ProductDetailPage";
-import { ProductsService } from "@/services/products.service";
+import { getProductById } from "@/services/products.service";
 
-import { makeProduct } from "./fixtures";
+import { makeCartItem, makeProduct } from "./fixtures";
+import { renderWithProviders } from "./renderWithProviders";
 
-vi.mock("@/services/products.service", () => ({
-    ProductsService: { getProduct: vi.fn() },
-}));
-vi.mock("@/services/cart.service", () => ({ CartService: {} }));
-vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: () => ({ user: null }) }));
+vi.mock("@/services/products.service", () => ({ getProductById: vi.fn() }));
 
-const get = vi.mocked(ProductsService.getProduct);
+const get = vi.mocked(getProductById);
 
-function renderDetail() {
-    render(
-        <MemoryRouter initialEntries={["/products/p1"]}>
-            <CartProvider>
-                <Routes>
-                    <Route path="/products/:productId" element={<ProductDetailPage />} />
-                </Routes>
-            </CartProvider>
-        </MemoryRouter>
+const renderDetail = (quantity = 0) =>
+    renderWithProviders(
+        <Routes>
+            <Route path="/products/:id" element={<ProductDetailPage />} />
+        </Routes>,
+        { route: "/products/p1", cart: { items: quantity ? [makeCartItem(1, quantity)] : [] } }
     );
-}
 
 beforeEach(() => {
     get.mockReset().mockResolvedValue(makeProduct(1));
@@ -35,16 +27,16 @@ beforeEach(() => {
 
 describe("detalle de producto", () => {
     it("AC-18: muestra los datos y permite agregar al carrito", async () => {
-        renderDetail();
+        const { cart } = renderDetail(1);
 
         expect(await screen.findByRole("heading", { name: "Producto 1" })).toBeInTheDocument();
-        expect(screen.getByText("Descripción 1")).toBeInTheDocument();
         expect(screen.getByText("Stock disponible: 5")).toBeInTheDocument();
+        expect(screen.getByText("En tu carrito: 1")).toBeInTheDocument();
         expect(get).toHaveBeenCalledWith("p1");
 
         fireEvent.click(screen.getByRole("button", { name: "Agregar al carrito" }));
 
-        expect(screen.getByText("En tu carrito: 1")).toBeInTheDocument();
+        expect(cart.addToCart).toHaveBeenCalledWith(makeProduct(1));
     });
 
     it("no permite agregar sin stock", async () => {

@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import * as authService from "@/services/auth.service";
-import type { User } from "@/types/User";
+import type { AuthUser } from "@/types/auth.types";
 
 import { AuthContext } from "./AuthContext";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-    const [user, setUser] = useState<User | null>(null);
+    const [user, setUser] = useState<AuthUser | null>(null);
     const [loading, setLoading] = useState(true);
 
     // Mientras hay un ingreso en curso, el resultado lo pone la acción y no el listener:
@@ -29,9 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             setLoading(true);
 
-            let profile: User;
+            let profile: AuthUser;
             try {
-                profile = await authService.readProfile(firebaseUser);
+                profile = await authService.getUserProfile(firebaseUser);
             } catch {
                 // Si el rol no se puede leer, la sesión sigue pero sin permisos.
                 profile = {
@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
     }, []);
 
-    const runAccess = useCallback(async (access: () => Promise<User>) => {
+    const runAccess = useCallback(async (access: () => Promise<AuthUser>) => {
         busy.current = true;
         version.current++;
 
@@ -57,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUser(await access());
         } catch (error) {
             // Si falló después de autenticar, no dejamos una sesión a medias.
-            await authService.signOutUser();
+            await authService.signoutService();
             throw error;
         } finally {
             busy.current = false;
@@ -69,13 +69,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         () => ({
             user,
             loading,
-            signUp: (name: string, email: string, password: string) =>
-                runAccess(() => authService.signUp(name, email, password)),
-            signIn: (email: string, password: string) =>
-                runAccess(() => authService.signIn(email, password)),
-            signInWithGoogle: () => runAccess(authService.signInWithGoogle),
-            logout: async () => {
-                await authService.signOutUser();
+            signup: (name: string, email: string, password: string) =>
+                runAccess(() => authService.signupService(name, email, password)),
+            signin: (email: string, password: string) =>
+                runAccess(() => authService.signinService(email, password)),
+            signinWithGoogle: () => runAccess(authService.signinWithGoogleService),
+            signout: async () => {
+                await authService.signoutService();
                 version.current++;
                 setUser(null);
             },

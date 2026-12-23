@@ -5,23 +5,26 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { OrdersProvider } from "@/contexts/orders/OrdersProvider";
 import { OrderDetailPage } from "@/pages/OrderDetailPage";
 import { OrdersPage } from "@/pages/OrdersPage";
-import { OrdersService } from "@/services/orders.service";
-import type { Order } from "@/types/Order";
+import { getOrderById, getOrdersByUser } from "@/services/orders.service";
+import type { Order } from "@/types/order.types";
 
 vi.mock("@/config/firebase", () => ({ db: {} }));
 const user = { uid: "u1", role: "customer" };
 vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: () => ({ user, loading: false }) }));
 
-const list = vi.spyOn(OrdersService, "listOrders");
-const get = vi.spyOn(OrdersService, "getOrder");
+vi.mock("@/services/orders.service", () => ({ getOrderById: vi.fn(), getOrdersByUser: vi.fn() }));
+
+const list = vi.mocked(getOrdersByUser);
+const get = vi.mocked(getOrderById);
 
 const order: Order = {
     id: "o1",
     userId: "u1",
-    items: [{ productId: "p1", name: "Pelota", priceAtPurchase: 500, imageUrl: "", quantity: 2 }],
+    items: [{ productId: "p1", name: "Pelota", price: 500, imageUrl: "", categoryId: "deportes", quantity: 2 }],
     total: 1000,
     status: "pending",
     createdAt: new Date(2026, 11, 23),
+    updatedAt: null,
 };
 
 function renderAt(path: string) {

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAuth } from "@/contexts/auth/useAuth";
 import { AppRoutes } from "@/routes/AppRoutes";
-import type { UserRole } from "@/types/User";
+import type { Role } from "@/types/auth.types";
 
 // Las páginas con datos quedan fuera: acá se prueba solo el enrutado.
 vi.mock("@/pages/ProductsPage", () => ({
@@ -17,7 +17,7 @@ vi.mock("@/pages/PlaygroundPage",() => ({
     PlaygroundPage: () => <h1>Playground</h1>,
 }));
 
-vi.mock("@/contexts/cart/useCart", () => ({ useCart: () => ({ total: 3 }) }));
+vi.mock("@/contexts/cart/useCart", () => ({ useCart: () => ({ totalItems: 3 }) }));
 vi.mock("@/pages/CartPage", () => ({ CartPage: () => <h1>Carrito</h1> }));
 vi.mock("@/pages/CheckoutPage", () => ({ CheckoutPage: () => <h1>Checkout</h1> }));
 vi.mock("@/pages/OrdersPage", () => ({ OrdersPage: () => <h1>Órdenes</h1> }));
@@ -27,14 +27,14 @@ vi.mock("@/pages/SignInPage", () => ({
     SignInPage: () => <h1>Pantalla de ingreso</h1>,
 }));
 
-function session(role?: UserRole | null, loading = false) {
+function session(role?: Role | null, loading = false) {
     vi.mocked(useAuth).mockReturnValue({
         user: role === undefined ? null : { uid: "u1", email: "ana@mail.com", displayName: "Ana", role },
         loading,
-        signUp: vi.fn(),
-        signIn: vi.fn(),
-        signInWithGoogle: vi.fn(),
-        logout: vi.fn(),
+        signup: vi.fn(),
+        signin: vi.fn(),
+        signinWithGoogle: vi.fn(),
+        signout: vi.fn(),
     });
 }
 
@@ -51,8 +51,14 @@ function renderAt(path: string) {
 }
 
 describe("AppRoutes", () => {
-    it.each(["/", "/products"])("muestra el catálogo en %s", (path) => {
-        renderAt(path);
+    it("muestra el inicio en /", () => {
+        renderAt("/");
+
+        expect(heading("Patagonix Shop")).toBeInTheDocument();
+    });
+
+    it("muestra el catálogo en /products", () => {
+        renderAt("/products");
 
         expect(screen.getByRole("heading", { name: "Catálogo" })).toBeInTheDocument();
     });
@@ -75,7 +81,7 @@ describe("rutas protegidas", () => {
         session("customer");
         renderAt("/admin");
 
-        expect(heading("Catálogo")).toBeInTheDocument();
+        expect(heading("Patagonix Shop")).toBeInTheDocument();
     });
 
     it("deja entrar al admin", () => {
@@ -97,7 +103,7 @@ describe("rutas protegidas", () => {
         session(null);
         renderAt("/orders");
 
-        expect(heading("Catálogo")).toBeInTheDocument();
+        expect(heading("Patagonix Shop")).toBeInTheDocument();
     });
 });
 

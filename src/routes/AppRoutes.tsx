@@ -1,8 +1,9 @@
 import { Route, Routes } from "react-router-dom";
 
-import { Layout } from "@/components/layout/Layout";
+import { MainLayout } from "@/components/layout/MainLayout";
 import { CartPage } from "@/pages/CartPage";
 import { CheckoutPage } from "@/pages/CheckoutPage";
+import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { OrderDetailPage } from "@/pages/OrderDetailPage";
 import { OrdersPage } from "@/pages/OrdersPage";
@@ -20,10 +21,10 @@ import { ProtectedUserRoute } from "./ProtectedUserRoute";
 export function AppRoutes() {
     return (
         <Routes>
-            <Route element={<Layout />}>
-                <Route index element={<ProductsPage />} />
+            <Route element={<MainLayout />}>
+                <Route index element={<HomePage />} />
                 <Route path="products" element={<ProductsPage />} />
-                <Route path="products/:productId" element={<ProductDetailPage />} />
+                <Route path="products/:id" element={<ProductDetailPage />} />
                 <Route path="signin" element={<SignInPage />} />
                 <Route path="signup" element={<SignUpPage />} />
                 <Route element={<ProtectedUserRoute />}>

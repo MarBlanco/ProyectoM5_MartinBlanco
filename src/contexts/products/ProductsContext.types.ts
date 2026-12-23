@@ -1,16 +1,25 @@
-import type { Product } from "../../types/Product";
 import type { DocumentSnapshot } from "firebase/firestore";
-import type { ProductQueryParams } from "../../services/products.service";
+import type { Product } from "@/types/product.types";
 
-export interface ProductsContextType {
+export type ProductsState = {
     products: Product[];
-    loading: boolean;
+    currentPage: number;
+    pageCursors: (DocumentSnapshot | null)[];
+    pageSize: number;
+    hasNextPage: boolean;
+    isLoading: boolean;
     error: string | null;
-    loadingMore: boolean;
-    hasMore: boolean;
-    lastDoc: DocumentSnapshot | null;
-    loadFirstPage: (
-        params?: Omit<ProductQueryParams, "cursor">
-    ) => Promise<void>;
-    loadMore: () => Promise<void>;
-}
+    searchText: string;
+    categoryId: string;
+    reload: boolean;
+};
+
+export type ProductsContextType = Omit<ProductsState, "pageCursors" | "reload"> & {
+    setSearchText: (searchText: string) => void;
+    setCategoryId: (categoryId: string) => void;
+    setPageSize: (pageSize: number) => void;
+    nextPage: () => void;
+    previousPage: () => void;
+    retryProducts: () => void;
+    resetFilters: () => void;
+};

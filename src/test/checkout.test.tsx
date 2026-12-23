@@ -4,38 +4,41 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CartProvider } from "@/contexts/cart/CartProvider";
 import { OrdersProvider } from "@/contexts/orders/OrdersProvider";
+import { ProductsProvider } from "@/contexts/products/ProductsProvider";
 import { CheckoutPage } from "@/pages/CheckoutPage";
 import { OrderSuccessPage } from "@/pages/OrderSuccessPage";
-import { CartService } from "@/services/cart.service";
-import { OrdersService, StockError } from "@/services/orders.service";
-import { ProductsService } from "@/services/products.service";
+import { loadCart, saveCart } from "@/services/cart.service";
+import { createOrderFromCart, newOrderId, StockError } from "@/services/orders.service";
+import { getProductById, listProducts } from "@/services/products.service";
 
 import { makeProduct } from "./fixtures";
 
 vi.mock("@/config/firebase", () => ({ db: {} }));
-vi.mock("@/services/cart.service", () => ({
-    CartService: { loadCart: vi.fn(), saveCart: vi.fn() },
-}));
-vi.mock("@/services/products.service", () => ({
-    ProductsService: { getProduct: vi.fn() },
+vi.mock("@/services/cart.service", () => ({ loadCart: vi.fn(), saveCart: vi.fn() }));
+vi.mock("@/services/products.service", () => ({ getProductById: vi.fn(), listProducts: vi.fn() }));
+vi.mock("@/services/orders.service", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@/services/orders.service")>()),
+    createOrderFromCart: vi.fn(),
+    newOrderId: vi.fn(),
 }));
 const user = { uid: "u1", role: "customer" };
 vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: () => ({ user, loading: false }) }));
 
-const create = vi.spyOn(OrdersService, "createOrder");
-const newId = vi.spyOn(OrdersService, "newOrderId");
+const create = vi.mocked(createOrderFromCart);
 
 async function renderCheckout() {
     render(
         <MemoryRouter initialEntries={["/checkout"]}>
-            <CartProvider>
-                <OrdersProvider>
-                    <Routes>
-                        <Route path="/checkout" element={<CheckoutPage />} />
-                        <Route path="/checkout/success/:orderId" element={<OrderSuccessPage />} />
-                    </Routes>
-                </OrdersProvider>
-            </CartProvider>
+            <ProductsProvider>
+                <CartProvider>
+                    <OrdersProvider>
+                        <Routes>
+                            <Route path="/checkout" element={<CheckoutPage />} />
+                            <Route path="/checkout/success/:orderId" element={<OrderSuccessPage />} />
+                        </Routes>
+                    </OrdersProvider>
+                </CartProvider>
+            </ProductsProvider>
         </MemoryRouter>
     );
     await act(async () => {});
@@ -47,12 +50,13 @@ const confirm = () =>
     });
 
 beforeEach(() => {
-    vi.mocked(CartService.loadCart).mockResolvedValue([{ productId: "p1", quantity: 2, addedAt: 1 }]);
-    vi.mocked(CartService.saveCart).mockResolvedValue();
-    vi.mocked(ProductsService.getProduct).mockResolvedValue(makeProduct(1));
-    create.mockReset().mockResolvedValue();
+    vi.mocked(loadCart).mockResolvedValue([{ productId: "p1", quantity: 2 }]);
+    vi.mocked(saveCart).mockResolvedValue();
+    vi.mocked(getProductById).mockResolvedValue(makeProduct(1));
+    vi.mocked(listProducts).mockResolvedValue({ items: [], lastDoc: null, hasNextPage: false });
+    create.mockReset().mockImplementation(async (_data, orderId) => orderId);
     let next = 0;
-    newId.mockReset().mockImplementation(() => `orden-${++next}`);
+    vi.mocked(newOrderId).mockReset().mockImplementation(() => `orden-${++next}`);
     vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -64,7 +68,7 @@ describe("checkout", () => {
         await confirm();
 
         expect(screen.getByText("orden-1")).toBeInTheDocument();
-        expect(CartService.saveCart).toHaveBeenLastCalledWith("u1", []);
+        expect(saveCart).toHaveBeenLastCalledWith("u1", []);
     });
 
     it("AC-29: un doble clic crea una sola orden", async () => {
@@ -90,7 +94,7 @@ describe("checkout", () => {
 
         await confirm();
 
-        expect(create.mock.calls.map((call) => call[0])).toEqual(["orden-1", "orden-1"]);
+        expect(create.mock.calls.map((call) => call[1])).toEqual(["orden-1", "orden-1"]);
     });
 
     it("AC-50: informa qué producto no tiene stock", async () => {

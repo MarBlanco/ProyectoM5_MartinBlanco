@@ -1,23 +1,28 @@
-import type { CartItem } from "@/types/CartItem";
+import type { CartItem, CartItemRef } from "@/types/cartItem.types";
 
 const keyFor = (owner: string) => `cart:${owner}`;
 
+const isQuantity = (value: unknown) => Number.isInteger(value) && (value as number) > 0;
+
 // Lo guardado puede estar roto o editado a mano: solo entran ítems válidos.
-export function parseCartItems(value: unknown): CartItem[] {
+export function parseCartRefs(value: unknown): CartItemRef[] {
     if (!Array.isArray(value)) return [];
 
-    return value.filter(
-        (item): item is CartItem =>
-            typeof item?.productId === "string" &&
-            Number.isInteger(item.quantity) &&
-            item.quantity > 0 &&
-            typeof item.addedAt === "number"
-    );
+    return value.filter((item) => typeof item?.productId === "string" && isQuantity(item.quantity));
 }
+
+export const toCartRefs = (items: CartItem[]): CartItemRef[] =>
+    items.map(({ product, quantity }) => ({ productId: product.id, quantity }));
 
 export function readStoredCart(owner: string): CartItem[] {
     try {
-        return parseCartItems(JSON.parse(localStorage.getItem(keyFor(owner)) ?? "[]"));
+        const value: unknown = JSON.parse(localStorage.getItem(keyFor(owner)) ?? "[]");
+
+        if (!Array.isArray(value)) return [];
+
+        return value.filter(
+            (item) => typeof item?.product?.id === "string" && isQuantity(item.quantity)
+        );
     } catch {
         return [];
     }
@@ -36,7 +41,7 @@ export function removeStoredCart(owner: string) {
 }
 
 // Une dos carritos sin duplicar: ante el mismo producto queda la cantidad mayor.
-export function mergeCarts(base: CartItem[], extra: CartItem[]): CartItem[] {
+export function mergeCartRefs(base: CartItemRef[], extra: CartItemRef[]): CartItemRef[] {
     const merged = new Map(base.map((item) => [item.productId, item]));
 
     for (const item of extra) {

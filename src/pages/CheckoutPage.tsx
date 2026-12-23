@@ -1,78 +1,66 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import { ErrorState } from "@/components/feedback/ErrorState";
-import { LoadingState } from "@/components/feedback/LoadingState";
+import { EmptyState } from "@/components/feedback/EmptyState";
+import { Button } from "@/components/ui/Button";
+import { Title } from "@/components/ui/Title";
 import { useCart } from "@/contexts/cart/useCart";
 import { useOrders } from "@/contexts/orders/useOrders";
-import { useCartProducts } from "@/hooks/useCartProducts";
-import { StockError } from "@/services/orders.service";
+import { useProducts } from "@/contexts/products/useProducts";
 import { formatPrice } from "@/utils/formatPrice";
 
 export function CheckoutPage() {
-    const { items, clearCart } = useCart();
-    const { placing, placeOrder } = useOrders();
-    const { lines, total, loading, failed, retry } = useCartProducts(items);
-    const [error, setError] = useState<string | null>(null);
+    const { items, totalPrice, clearCart } = useCart();
+    const { createOrder, isSubmitting, error, clearError } = useOrders();
+    const { retryProducts } = useProducts();
     const navigate = useNavigate();
+
+    // Un error viejo no se muestra al volver a entrar.
+    useEffect(() => clearError, [clearError]);
 
     if (items.length === 0) {
         return (
-            <main className="flex flex-col items-start gap-3">
-                <h1>Confirmar compra</h1>
-                <p>No hay productos para comprar.</p>
+            <EmptyState title="No hay productos para comprar.">
                 <Link to="/products" className="underline">
                     Ver el catálogo
                 </Link>
-            </main>
+            </EmptyState>
         );
     }
 
-    if (failed) return <ErrorState message="No se pudo cargar tu compra." onRetry={retry} />;
-    if (loading) return <LoadingState message="Cargando tu compra..." />;
-
     const confirm = async () => {
-        setError(null);
+        const orderId = await createOrder(items);
+        if (!orderId) return;
 
-        try {
-            const orderId = await placeOrder(items);
-            if (!orderId) return;
-
-            navigate(`/checkout/success/${orderId}`, { replace: true });
-            clearCart();
-        } catch (cause) {
-            console.error("Error al crear la orden:", cause);
-            setError(
-                cause instanceof StockError
-                    ? cause.message
-                    : "No se pudo completar la compra. Tu carrito sigue guardado."
-            );
-        }
+        navigate(`/checkout/success/${orderId}`, { replace: true });
+        clearCart();
+        // El stock cambió: el catálogo se vuelve a consultar.
+        retryProducts();
     };
 
     return (
         <main className="flex flex-col items-start gap-4">
-            <h1>Confirmar compra</h1>
+            <Title>Confirmar compra</Title>
 
             <ul className="w-full divide-y divide-gray-200">
-                {lines.map(({ item, product }) => (
-                    <li key={item.productId} className="flex justify-between gap-3 py-2">
+                {items.map(({ product, quantity }) => (
+                    <li key={product.id} className="flex justify-between gap-3 py-2">
                         <span>
-                            {item.quantity} × {product?.name ?? "Producto no disponible"}
+                            {quantity} × {product.name}
                         </span>
-                        <span>{formatPrice((product?.price ?? 0) * item.quantity)}</span>
+                        <span>{formatPrice(product.price * quantity)}</span>
                     </li>
                 ))}
             </ul>
 
-            <p className="text-xl font-bold">Total: {formatPrice(total)}</p>
+            <p className="text-xl font-bold">Total: {formatPrice(totalPrice)}</p>
             <p>El pago es simulado: no se cobra nada.</p>
 
             {error && <p role="alert">{error}</p>}
 
-            <button type="button" disabled={placing} onClick={() => void confirm()}>
-                {placing ? "Procesando..." : "Confirmar compra"}
-            </button>
+            <Button disabled={isSubmitting} onClick={() => void confirm()}>
+                {isSubmitting ? "Procesando..." : "Confirmar compra"}
+            </Button>
             <Link to="/cart" className="underline">
                 Volver al carrito
             </Link>

@@ -1,60 +1,70 @@
-
 import type { ReactNode } from "react";
-import "./Button.css";
 
 type ButtonSize = "sm" | "md" | "lg";
+type ButtonColor = "primary" | "info" | "success" | "danger";
 
-interface BaseButtonProps {
+type SharedProps = {
     size?: ButtonSize;
-    children?: ReactNode;
-}
+    color?: ButtonColor;
+    children: ReactNode;
+    "aria-label"?: string;
+};
 
-interface SolidButtonProps extends BaseButtonProps {
-    variant: "solid";
-    onClick: () => void;
+type SolidButtonProps = {
+    variant?: "solid";
+    onClick?: () => void;
+    type?: "button" | "submit";
     disabled?: boolean;
     loading?: boolean;
-    href?: never;
-    target?: never;
-}
+};
 
-interface LinkButtonProps extends BaseButtonProps {
-    variant: "link";
-    href: string;
-    target?: "_blank" | "_self";
-    onClick?: never;
-    disabled?: never;
-    loading?: never;
-}
+type LinkButtonProps = { variant: "link"; href: string; target?: string };
 
-type ButtonProps = SolidButtonProps | LinkButtonProps;
+export type ButtonProps = SharedProps & (SolidButtonProps | LinkButtonProps);
 
+const sizes: Record<ButtonSize, string> = {
+    sm: "px-2 py-1 text-sm",
+    md: "px-4 py-2",
+    lg: "px-6 py-3 text-lg",
+};
+
+const colors: Record<ButtonColor, string> = {
+    primary: "bg-blue-600 hover:bg-blue-700",
+    info: "bg-gray-600 hover:bg-gray-700",
+    success: "bg-green-700 hover:bg-green-800",
+    danger: "bg-red-600 hover:bg-red-700",
+};
+
+// El botón no decide nada: decide quien lo invoca.
 export function Button(props: ButtonProps) {
-    const { size = "md", children } = props;
+    const { size = "md", color = "primary", children } = props;
+    const className = `inline-block cursor-pointer rounded-md font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 ${sizes[size]} ${colors[color]}`;
 
-    const className = `button button--${size} button--${props.variant}`;
+    if (props.variant === "link") {
+        const target = props.target ?? "_blank";
 
-    if (props.variant === "solid") {
         return (
-            <button
-                type="button"
+            <a
                 className={className}
-                onClick={props.onClick}
-                disabled={props.disabled || props.loading}
+                href={props.href}
+                target={target}
+                rel={target === "_blank" ? "noopener noreferrer" : undefined}
+                aria-label={props["aria-label"]}
             >
-                {props.loading ? "Cargando..." : children}
-            </button>
+                {children}
+            </a>
         );
     }
 
     return (
-        <a
+        <button
+            type={props.type ?? "button"}
             className={className}
-            href={props.href}
-            target={props.target}
-            rel={props.target === "_blank" ? "noopener noreferrer" : undefined}
+            onClick={props.onClick}
+            disabled={props.disabled || props.loading}
+            aria-label={props["aria-label"]}
         >
-            {children}
-        </a>
+            {props.loading ? "Cargando..." : children}
+        </button>
     );
 }

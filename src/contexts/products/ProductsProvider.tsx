@@ -1,113 +1,130 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
-import type { DocumentSnapshot } from "firebase/firestore";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
-import type { Product } from "../../types/Product";
-import {
-    ProductsService,
-    type ProductQueryParams,
-} from "../../services/products.service";
+import { useDebounce } from "@/hooks/useDebounce";
+import { listProducts } from "@/services/products.service";
 import { ProductsContext } from "./ProductsContext";
+import type { ProductsState } from "./ProductsContext.types";
 
-interface ProductsProviderProps {
-    children: ReactNode;
-}
+// loadedKey: a qué consulta corresponde lo que se ve. Si no coincide, está cargando.
+type State = Omit<ProductsState, "isLoading"> & { loadedKey: string };
 
-export function ProductsProvider({ children }: ProductsProviderProps) {
-    const [products, setProducts] = useState<Product[]>([]);
-    // Empieza en true para no mostrar "sin productos" antes de la primera carga.
-    const [loading, setLoading] = useState(true);
-    const [loadingMore, setLoadingMore] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [lastDoc, setLastDoc] = useState<DocumentSnapshot | null>(null);
-    const [hasMore, setHasMore] = useState(false);
-    const [currentParams, setCurrentParams] = useState<ProductQueryParams>({
-        pageSize: 20,
-    });
+const initialState: State = {
+    products: [],
+    currentPage: 1,
+    pageCursors: [null],
+    pageSize: 10,
+    hasNextPage: false,
+    error: null,
+    searchText: "",
+    categoryId: "",
+    reload: false,
+    loadedKey: "",
+};
 
-    // Identifica la petición vigente: descarta respuestas de peticiones viejas.
-    const requestIdRef = useRef(0);
+// Con menos de 2 caracteres no se busca.
+const toPrefix = (text: string) => {
+    const prefix = text.trim().toLowerCase();
+    return prefix.length >= 2 ? prefix : "";
+};
 
-    const loadFirstPage = useCallback(
-        async (params: Omit<ProductQueryParams, "cursor"> = { pageSize: 20 }) => {
-            const requestId = ++requestIdRef.current;
+const firstPage = { currentPage: 1, pageCursors: [null], error: null };
 
-            setLoading(true);
-            setLoadingMore(false);
-            setError(null);
-            setProducts([]);
-            setLastDoc(null);
-            setHasMore(false);
-            setCurrentParams(params);
+export function ProductsProvider({ children }: { children: ReactNode }) {
+    const [state, setState] = useState<State>(initialState);
+    const { categoryId, pageSize, currentPage, reload } = state;
+    const cursor = state.pageCursors[currentPage - 1] ?? null;
 
-            try {
-                const result = await ProductsService.listProducts(params);
+    const prefix = toPrefix(useDebounce(state.searchText, 400));
+    // Mientras el debounce no alcanza a lo escrito, no se consulta.
+    const waiting = prefix !== toPrefix(state.searchText);
+    const queryKey = [categoryId, prefix, pageSize, currentPage, reload].join("|");
 
-                if (requestId !== requestIdRef.current) return;
+    useEffect(() => {
+        if (waiting) return;
 
-                setProducts(result.items);
-                setLastDoc(result.lastDoc);
-                setHasMore(result.items.length === params.pageSize);
-            } catch (error) {
-                if (requestId !== requestIdRef.current) return;
-                console.error("Error al cargar productos:", error);
-                setError("No se pudieron cargar los productos.");
-            } finally {
-                if (requestId === requestIdRef.current) setLoading(false);
-            }
-        },
+        let cancelled = false;
+
+        listProducts({ categoryId, searchPrefix: prefix, pageSize, cursor })
+            .then((result) => {
+                if (cancelled) return;
+
+                setState((prev) => {
+                    const pageCursors = [...prev.pageCursors];
+                    pageCursors[currentPage] = result.lastDoc;
+
+                    return {
+                        ...prev,
+                        products: result.items,
+                        hasNextPage: result.hasNextPage,
+                        pageCursors,
+                        error: null,
+                        loadedKey: queryKey,
+                    };
+                });
+            })
+            .catch((error: unknown) => {
+                if (cancelled) return;
+
+                console.error("Error al consultar productos:", error);
+                setState((prev) => ({ ...prev, error: "Error al consultar productos.", loadedKey: queryKey }));
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [waiting, categoryId, prefix, pageSize, currentPage, cursor, queryKey]);
+
+    const setSearchText = useCallback(
+        (searchText: string) => setState((prev) => ({ ...prev, ...firstPage, searchText })),
+        []
+    );
+    const setCategoryId = useCallback(
+        (categoryId: string) => setState((prev) => ({ ...prev, ...firstPage, categoryId })),
+        []
+    );
+    const setPageSize = useCallback(
+        (pageSize: number) => setState((prev) => ({ ...prev, ...firstPage, pageSize })),
+        []
+    );
+    const nextPage = useCallback(
+        () => setState((prev) => ({ ...prev, currentPage: prev.currentPage + 1 })),
+        []
+    );
+    const previousPage = useCallback(
+        () => setState((prev) => ({ ...prev, currentPage: Math.max(1, prev.currentPage - 1) })),
+        []
+    );
+    const retryProducts = useCallback(
+        () => setState((prev) => ({ ...prev, error: null, reload: !prev.reload })),
+        []
+    );
+    const resetFilters = useCallback(
+        () => setState((prev) => ({ ...prev, ...firstPage, searchText: "", categoryId: "" })),
         []
     );
 
-    const loadMore = useCallback(async () => {
-        if (loadingMore || loading || !hasMore || !lastDoc) return;
+    const isLoading = state.loadedKey !== queryKey;
 
-        const requestId = requestIdRef.current;
-
-        setLoadingMore(true);
-        setError(null);
-
-        try {
-            const result = await ProductsService.listProducts({
-                ...currentParams,
-                cursor: lastDoc,
-            });
-
-            if (requestId !== requestIdRef.current) return;
-
-            setProducts((previous) => {
-                const combined = [...previous, ...result.items];
-
-                return combined.filter(
-                    (product, index, array) =>
-                        array.findIndex((item) => item.id === product.id) === index
-                );
-            });
-
-            setLastDoc(result.lastDoc);
-            setHasMore(result.items.length === currentParams.pageSize);
-        } catch (error) {
-            if (requestId !== requestIdRef.current) return;
-            console.error("Error al cargar más productos:", error);
-            setError("No se pudieron cargar más productos.");
-        } finally {
-            if (requestId === requestIdRef.current) setLoadingMore(false);
-        }
-    }, [loadingMore, loading, hasMore, lastDoc, currentParams]);
-
-    return (
-        <ProductsContext.Provider
-            value={{
-                products,
-                loading,
-                error,
-                loadingMore,
-                hasMore,
-                lastDoc,
-                loadFirstPage,
-                loadMore,
-            }}
-        >
-            {children}
-        </ProductsContext.Provider>
+    const value = useMemo(
+        () => ({
+            products: state.products,
+            currentPage: state.currentPage,
+            pageSize: state.pageSize,
+            hasNextPage: state.hasNextPage,
+            isLoading,
+            error: state.error,
+            searchText: state.searchText,
+            categoryId: state.categoryId,
+            setSearchText,
+            setCategoryId,
+            setPageSize,
+            nextPage,
+            previousPage,
+            retryProducts,
+            resetFilters,
+        }),
+        [state, isLoading, setSearchText, setCategoryId, setPageSize, nextPage, previousPage, retryProducts, resetFilters]
     );
+
+    return <ProductsContext.Provider value={value}>{children}</ProductsContext.Provider>;
 }

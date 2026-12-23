@@ -2,12 +2,12 @@
 import { useState } from "react";
 import { Button } from "../components/ui/Button";
 import { ProductCard } from "../components/commerce/ProductCard";
-import { ProductGrid } from "../components/commerce/ProductGrid";
+import { ProductList } from "../components/commerce/ProductList";
 import { Modal } from "../components/ui/Modal";
 import { LoadingState } from "../components/feedback/LoadingState";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
-import type { Product } from "../types/Product";
+import type { Product } from "../types/product.types";
 
 type ProductLayout = "grid" | "list";
 type UIStatus = "loading" | "empty" | "error" | "success";
@@ -31,10 +31,6 @@ export function PlaygroundPage() {
     };
 
     const products: Product[] = status === "success" ? [product] : [];
-
-    const handleAddToCart = (productId: string) => {
-        console.log("Producto agregado:", productId);
-    };
 
     const handleRetry = () => {
         setStatus("success");
@@ -79,14 +75,12 @@ export function PlaygroundPage() {
                 {layout === "grid" ? (
                     <ProductCard
                         product={product}
-                        onAddToCart={handleAddToCart}
                         layout="grid"
                         showPrice
                     />
                 ) : (
                     <ProductCard
                         product={product}
-                        onAddToCart={handleAddToCart}
                         layout="list"
                         showDescription
                     />
@@ -94,8 +88,8 @@ export function PlaygroundPage() {
             </section>
 
             <section>
-                <h2>ProductGrid</h2>
-                <ProductGrid />
+                <h2>ProductList</h2>
+                <ProductList />
             </section>
 
             <section>
@@ -119,9 +113,9 @@ export function PlaygroundPage() {
                     <EmptyState
                         title="No hay productos"
                         description="Todavía no hay productos disponibles."
-                        actionLabel="Volver a cargar"
-                        onAction={handleRetry}
-                    />
+                    >
+                        <Button onClick={handleRetry}>Volver a cargar</Button>
+                    </EmptyState>
                 )}
 
                 {status === "error" && (
@@ -134,7 +128,6 @@ export function PlaygroundPage() {
                 {status === "success" && products.length > 0 && (
                     <ProductCard
                         product={product}
-                        onAddToCart={handleAddToCart}
                         layout="grid"
                         showPrice
                     />

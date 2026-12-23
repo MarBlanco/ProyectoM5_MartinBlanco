@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { ProductsContext } from "./ProductsContext";
 
-export function useProducts() {
+export const useProducts = () => {
     const context = useContext(ProductsContext);
 
     if (!context) {
@@ -9,4 +9,4 @@ export function useProducts() {
     }
 
     return context;
-}
+};

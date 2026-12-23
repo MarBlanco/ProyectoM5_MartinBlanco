@@ -1,12 +1,20 @@
-import type { CartItem } from "@/types/CartItem";
-import type { Order } from "@/types/Order";
+import type { CartItem } from "@/types/cartItem.types";
+import type { Order } from "@/types/order.types";
 
 export interface OrdersContextType {
-    orders: Order[];
-    loading: boolean;
+    // null: todavía no se cargaron.
+    userOrders: Order[] | null;
+    currentOrder: Order | null;
+    // Id de la última orden pedida y ya respondida.
+    loadedOrderId: string | null;
+    isLoading: boolean;
+    isSubmitting: boolean;
     error: string | null;
-    loadOrders: () => Promise<void>;
-    placing: boolean;
-    /** Devuelve el id de la orden, o null si ya había una compra en curso. */
-    placeOrder: (items: CartItem[]) => Promise<string | null>;
+    loadUserOrders: () => Promise<void>;
+    loadOrder: (orderId: string) => Promise<void>;
+    /** Devuelve el id de la orden, o null si no se pudo crear. */
+    createOrder: (items: CartItem[]) => Promise<string | null>;
+    clearCurrentOrder: () => void;
+    clearOrders: () => void;
+    clearError: () => void;
 }

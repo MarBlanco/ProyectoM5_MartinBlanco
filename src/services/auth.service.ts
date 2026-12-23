@@ -11,13 +11,13 @@ import {
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 
 import { auth, db } from "@/config/firebase";
-import type { User, UserRole } from "@/types/User";
+import type { AuthUser, Role } from "@/types/auth.types";
 
-function toRole(value: unknown): UserRole | null {
+function toRole(value: unknown): Role | null {
     return value === "customer" || value === "admin" ? value : null;
 }
 
-function toUser(firebaseUser: FirebaseUser, data?: Record<string, unknown>): User {
+function toUser(firebaseUser: FirebaseUser, data?: Record<string, unknown>): AuthUser {
     const storedName = typeof data?.displayName === "string" ? data.displayName : "";
 
     return {
@@ -29,14 +29,14 @@ function toUser(firebaseUser: FirebaseUser, data?: Record<string, unknown>): Use
 }
 
 // Lee el perfil sin crear nada. Se usa al restaurar una sesión.
-export async function readProfile(firebaseUser: FirebaseUser): Promise<User> {
+export async function getUserProfile(firebaseUser: FirebaseUser): Promise<AuthUser> {
     const snapshot = await getDoc(doc(db, "users", firebaseUser.uid));
 
     return toUser(firebaseUser, snapshot.data());
 }
 
 // Crea users/{uid} como customer solo si todavía no existe.
-export async function ensureProfile(firebaseUser: FirebaseUser, name?: string): Promise<User> {
+export async function ensureProfile(firebaseUser: FirebaseUser, name?: string): Promise<AuthUser> {
     const reference = doc(db, "users", firebaseUser.uid);
     const snapshot = await getDoc(reference);
 
@@ -56,26 +56,26 @@ export async function ensureProfile(firebaseUser: FirebaseUser, name?: string): 
     return toUser(firebaseUser, profile);
 }
 
-export async function signUp(name: string, email: string, password: string): Promise<User> {
+export async function signupService(name: string, email: string, password: string): Promise<AuthUser> {
     const { user } = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(user, { displayName: name });
 
     return ensureProfile(user, name);
 }
 
-export async function signIn(email: string, password: string): Promise<User> {
+export async function signinService(email: string, password: string): Promise<AuthUser> {
     const { user } = await signInWithEmailAndPassword(auth, email, password);
 
     return ensureProfile(user);
 }
 
-export async function signInWithGoogle(): Promise<User> {
+export async function signinWithGoogleService(): Promise<AuthUser> {
     const { user } = await signInWithPopup(auth, new GoogleAuthProvider());
 
     return ensureProfile(user);
 }
 
-export function signOutUser(): Promise<void> {
+export function signoutService(): Promise<void> {
     return signOut(auth);
 }
 

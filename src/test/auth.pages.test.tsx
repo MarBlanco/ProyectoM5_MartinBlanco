@@ -12,10 +12,10 @@ vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: vi.fn() }));
 const auth = {
     user: null,
     loading: false,
-    signUp: vi.fn(),
-    signIn: vi.fn(),
-    signInWithGoogle: vi.fn(),
-    logout: vi.fn(),
+    signup: vi.fn(),
+    signin: vi.fn(),
+    signinWithGoogle: vi.fn(),
+    signout: vi.fn(),
 };
 
 beforeEach(() => {
@@ -44,13 +44,13 @@ describe("SignUpPage", () => {
         await userEvent.click(screen.getByRole("button", { name: "Registrarme" }));
 
         expect(screen.getByRole("alert")).toHaveTextContent("Las contraseñas no coinciden.");
-        expect(auth.signUp).not.toHaveBeenCalled();
+        expect(auth.signup).not.toHaveBeenCalled();
     });
 });
 
 describe("SignInPage", () => {
     it("AC-5: muestra el error en español, sin el código técnico", async () => {
-        auth.signIn.mockRejectedValue({ code: "auth/invalid-credential" });
+        auth.signin.mockRejectedValue({ code: "auth/invalid-credential" });
         renderPage(<SignInPage />);
 
         await userEvent.type(screen.getByLabelText("Email"), "ana@mail.com");

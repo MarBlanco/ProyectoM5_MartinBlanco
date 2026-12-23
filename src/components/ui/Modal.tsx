@@ -1,61 +1,37 @@
-// Modal
-// Componente reutilizable que muestra una ventana emergente.
-// Permite mostrar distintos contenidos y cerrarla cuando sea necesario.
+import { useId, type ReactNode } from "react";
 
-import type { ReactNode } from "react"; // Permite recibir contenido de React.
-import "./Modal.css"; // Carga los estilos del modal.
+import { Button } from "./Button";
 
-// Definimos las propiedades que recibe el componente.
 interface ModalProps {
-    isOpen: boolean;       // Indica si el modal está abierto.
-    onClose: () => void;   // Función que permite cerrarlo.
-    title?: string;        // Título opcional.
-    children: ReactNode;   // Contenido que mostramos dentro.
+    isOpen: boolean;
+    onClose: () => void;
+    title?: string;
+    children: ReactNode;
 }
 
-// Creamos el componente Modal y recibimos sus propiedades.
-export function Modal({
-    isOpen,
-    onClose,
-    title,
-    children,
-}: ModalProps) {
+export function Modal({ isOpen, onClose, title, children }: ModalProps) {
+    const titleId = useId();
 
-    // Si está cerrado, no mostramos nada.
-    if (!isOpen) {
-        return null;
-    }
+    if (!isOpen) return null;
 
     return (
-        // Fondo que cubre toda la pantalla. Al hacer clic, cierra el modal.
-        <div className="modal-overlay" onClick={onClose}>
-
-            {/* Ventana principal. Evita que el clic se propague al fondo. */}
+        <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
             <div
-                className="modal-content"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={title ? titleId : undefined}
+                className="flex w-full max-w-md flex-col gap-4 rounded-lg bg-white p-4"
                 onClick={(event) => event.stopPropagation()}
             >
-
-                {/* Encabezado del modal. */}
-                <header className="modal-header">
-
-                    {/* Muestra el título solamente si existe. */}
-                    {title && <h2>{title}</h2>}
-
-                    {/* Botón para cerrar el modal. */}
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Cerrar ventana"
-                    >
-                        ×
-                    </button>
-                </header>
-
-                {/* Aquí mostramos el contenido recibido mediante children. */}
-                <div className="modal-body">
-                    {children}
-                </div>
+                {title && (
+                    <h2 id={titleId} className="text-xl font-semibold">
+                        {title}
+                    </h2>
+                )}
+                {children}
+                <Button color="info" size="sm" onClick={onClose}>
+                    Cerrar
+                </Button>
             </div>
         </div>
     );

@@ -1,80 +1,85 @@
-import { useEffect, useReducer, type ReactNode } from "react";
+import { useEffect, useMemo, useReducer, type ReactNode } from "react";
 
-import { CartService } from "@/services/cart.service";
-import type { CartItem } from "@/types/CartItem";
+import { loadCart, saveCart } from "@/services/cart.service";
+import { getProductById } from "@/services/products.service";
+import type { CartItem, CartItemRef } from "@/types/cartItem.types";
+import type { Product } from "@/types/product.types";
 import {
-    mergeCarts,
+    mergeCartRefs,
     readStoredCart,
     removeStoredCart,
+    toCartRefs,
     writeStoredCart,
 } from "@/utils/cartStorage";
 import { useAuth } from "../auth/useAuth";
 import { CartContext } from "./CartContext";
-import { cartReducer, countUnits, type CartAction } from "./CartReducer";
+import { cartReducer, initialState } from "./CartReducer";
 
-interface CartState {
+// De quién es el carrito cargado y si se puede guardar en la nube.
+interface Session {
     owner: string | null;
-    items: CartItem[];
     ready: boolean;
     // false si la nube no respondió: así no se pisa con datos viejos.
     cloud: boolean;
 }
 
-type StateAction =
-    | { type: "open"; owner: string }
-    | { type: "hydrate"; owner: string; items: CartItem[]; cloud: boolean }
-    | { type: "change"; action: CartAction };
+// Trae precio y stock actuales. Los productos que ya no existen se descartan.
+async function toCartItems(refs: CartItemRef[]): Promise<CartItem[]> {
+    const items = await Promise.all(
+        refs.map(async ({ productId, quantity }) => {
+            const product = await getProductById(productId);
+            return product ? { product, quantity } : null;
+        })
+    );
 
-function stateReducer(state: CartState, event: StateAction): CartState {
-    switch (event.type) {
-        case "open":
-            if (state.owner === event.owner) return state;
-            return { owner: event.owner, items: [], ready: false, cloud: false };
-        case "hydrate":
-            if (state.owner !== event.owner || state.ready) return state;
-            // Se conserva lo agregado mientras se cargaba.
-            return { ...state, items: mergeCarts(event.items, state.items), ready: true, cloud: event.cloud };
-        case "change":
-            return { ...state, items: cartReducer(state.items, event.action) };
-    }
+    return items.filter((item) => item !== null);
 }
-
-const initialState: CartState = { owner: null, items: [], ready: false, cloud: false };
 
 export function CartProvider({ children }: { children: ReactNode }) {
     const { user, loading } = useAuth();
     const owner = loading ? null : (user?.uid ?? "guest");
 
-    const [state, dispatch] = useReducer(stateReducer, initialState);
-    // Los ítems de otro usuario no se muestran nunca.
-    const items = state.owner === owner ? state.items : [];
+    const [state, dispatch] = useReducer(cartReducer, initialState);
+    const [session, setSession] = useReducer((_: Session, next: Session) => next, {
+        owner: null,
+        ready: false,
+        cloud: false,
+    });
 
     useEffect(() => {
         if (!owner) return;
 
         let active = true;
-        dispatch({ type: "open", owner });
+        setSession({ owner, ready: false, cloud: false });
+        dispatch({ type: "CLEAR_CART" });
 
-        if (owner === "guest") {
-            dispatch({ type: "hydrate", owner, items: readStoredCart(owner), cloud: false });
-            return;
-        }
-
-        const hydrate = (saved: CartItem[], cloud: boolean) => {
+        const finish = (items: CartItem[], cloud: boolean) => {
             if (!active) return;
-
-            // Lo que armó como visitante pasa a su carrito.
-            const merged = mergeCarts(saved, readStoredCart("guest"));
-            removeStoredCart("guest");
-            dispatch({ type: "hydrate", owner, items: merged, cloud });
+            dispatch({ type: "LOAD_CART", payload: items });
+            setSession({ owner, ready: true, cloud });
         };
 
-        CartService.loadCart(owner)
-            .then((remote) => hydrate(remote ?? readStoredCart(owner), true))
-            .catch((error: unknown) => {
-                console.error("Error al cargar el carrito:", error);
-                hydrate(readStoredCart(owner), false);
-            });
+        if (owner === "guest") {
+            finish(readStoredCart(owner), false);
+        } else {
+            // Lo que armó como visitante pasa a su carrito.
+            const guest = readStoredCart("guest");
+
+            loadCart(owner)
+                .then((remote) =>
+                    toCartItems(
+                        mergeCartRefs(remote ?? toCartRefs(readStoredCart(owner)), toCartRefs(guest))
+                    )
+                )
+                .then((items) => {
+                    if (active) removeStoredCart("guest");
+                    finish(items, true);
+                })
+                .catch((error: unknown) => {
+                    console.error("Error al cargar el carrito:", error);
+                    finish(readStoredCart(owner), false);
+                });
+        }
 
         return () => {
             active = false;
@@ -82,33 +87,34 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }, [owner]);
 
     useEffect(() => {
-        if (!state.ready || !state.owner || state.owner !== owner) return;
+        if (!session.ready || !session.owner || session.owner !== owner) return;
 
-        writeStoredCart(state.owner, state.items);
+        writeStoredCart(session.owner, state.items);
 
-        if (state.cloud) {
-            CartService.saveCart(state.owner, state.items).catch((error: unknown) => {
+        if (session.cloud) {
+            saveCart(session.owner, state.items).catch((error: unknown) => {
                 console.error("Error al guardar el carrito:", error);
             });
         }
-    }, [state, owner]);
+    }, [state.items, session, owner]);
 
-    const send = (action: CartAction) => dispatch({ type: "change", action });
+    const value = useMemo(() => {
+        // Los ítems de otro usuario no se muestran nunca.
+        const items = session.owner === owner ? state.items : [];
 
-    return (
-        <CartContext.Provider
-            value={{
-                items,
-                total: countUnits(items),
-                addToCart: (productId, stock) =>
-                    send({ type: "add", productId, stock, addedAt: Date.now() }),
-                updateQuantity: (productId, quantity, stock) =>
-                    send({ type: "setQuantity", productId, quantity, stock }),
-                removeFromCart: (productId) => send({ type: "remove", productId }),
-                clearCart: () => send({ type: "clear" }),
-            }}
-        >
-            {children}
-        </CartContext.Provider>
-    );
+        return {
+            items,
+            totalItems: items.reduce((total, item) => total + item.quantity, 0),
+            totalPrice:
+                Math.round(
+                    items.reduce((total, item) => total + item.product.price * item.quantity, 0) * 100
+                ) / 100,
+            addToCart: (product: Product) => dispatch({ type: "ADD_ITEM_TO_CART", payload: product }),
+            decrementQuantity: (id: string) => dispatch({ type: "DECREMENT_QUANTITY", payload: id }),
+            removeFromCart: (id: string) => dispatch({ type: "REMOVE_ITEM_FROM_CART", payload: id }),
+            clearCart: () => dispatch({ type: "CLEAR_CART" }),
+        };
+    }, [state.items, session.owner, owner]);
+
+    return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

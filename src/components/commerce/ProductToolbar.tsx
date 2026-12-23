@@ -1,0 +1,62 @@
+import { Button } from "@/components/ui/Button";
+import { useProducts } from "@/contexts/products/useProducts";
+
+// Solo captura eventos: la lógica vive en el provider.
+export function ProductToolbar() {
+    const {
+        searchText,
+        categoryId,
+        pageSize,
+        currentPage,
+        hasNextPage,
+        isLoading,
+        setSearchText,
+        setCategoryId,
+        setPageSize,
+        nextPage,
+        previousPage,
+        resetFilters,
+    } = useProducts();
+
+    return (
+        <section aria-label="Filtros del catálogo" className="flex flex-wrap items-center gap-3">
+            <label htmlFor="product-search">Buscar productos</label>
+            <input
+                id="product-search"
+                type="search"
+                placeholder="Escribí al menos 2 caracteres..."
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+            />
+
+            <label htmlFor="category-filter">Filtrar por categoría</label>
+            <select id="category-filter" value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
+                <option value="">Todas las categorías</option>
+                <option value="deportes">Deportes</option>
+                <option value="accesorios">Accesorios</option>
+                <option value="tecnologia">Tecnología</option>
+            </select>
+
+            <label htmlFor="page-size">Por página</label>
+            <select id="page-size" value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}>
+                <option value={10}>10</option>
+                <option value={20}>20</option>
+                <option value={50}>50</option>
+            </select>
+
+            <Button color="info" size="sm" onClick={resetFilters}>
+                Limpiar filtros
+            </Button>
+
+            <nav aria-label="Paginación" className="flex items-center gap-2">
+                <Button size="sm" disabled={currentPage === 1 || isLoading} onClick={previousPage}>
+                    Anterior
+                </Button>
+                <span>Página {currentPage}</span>
+                <Button size="sm" disabled={!hasNextPage || isLoading} onClick={nextPage}>
+                    Siguiente
+                </Button>
+            </nav>
+        </section>
+    );
+}

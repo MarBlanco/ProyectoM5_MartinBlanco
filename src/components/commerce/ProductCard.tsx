@@ -1,12 +1,14 @@
-
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import "./ProductCard.css";
-import type { Product } from "../../types/Product";
+import { Button } from "@/components/ui/Button";
+import { Modal } from "@/components/ui/Modal";
+import { useCart } from "@/contexts/cart/useCart";
+import type { Product } from "@/types/product.types";
+import { formatPrice } from "@/utils/formatPrice";
 
 interface BaseProductCardProps {
     product: Product;
-    onAddToCart: (productId: string) => void;
 }
 
 interface GridProductCardProps extends BaseProductCardProps {
@@ -19,47 +21,46 @@ interface ListProductCardProps extends BaseProductCardProps {
     showDescription?: boolean;
 }
 
-type ProductCardProps =
-    | GridProductCardProps
-    | ListProductCardProps;
+type ProductCardProps = GridProductCardProps | ListProductCardProps;
 
 export function ProductCard(props: ProductCardProps) {
-    const { product, onAddToCart, layout } = props;
+    const { product, layout } = props;
+    const { addToCart } = useCart();
+    const [open, setOpen] = useState(false);
 
     const isOutOfStock = product.stock === 0;
+    const showPrice = props.layout === "grid" ? props.showPrice !== false : true;
+    const showDescription = props.layout === "list" ? props.showDescription : true;
 
-    const showPrice =
-        layout === "grid" ? props.showPrice !== false : true;
-
-    const showDescription =
-        layout === "list" ? props.showDescription : true;
+    const confirm = () => {
+        addToCart(product);
+        setOpen(false);
+    };
 
     return (
-        <article className={`product-card product-card--${layout}`}>
-            <h3>
+        <article
+            className={`flex gap-2 rounded-lg border border-gray-200 bg-white p-4 ${
+                layout === "grid" ? "flex-col items-start" : "w-full flex-col md:flex-row md:items-center md:gap-4"
+            }`}
+        >
+            <h3 className="font-semibold">
                 <Link to={`/products/${product.id}`} className="underline">
                     {product.name}
                 </Link>
             </h3>
-
             {showDescription && <p>{product.description}</p>}
-
-            {showPrice && (
-                <p>
-                    Precio: ${product.price.toLocaleString("es-AR")}
-                </p>
-            )}
-
+            {showPrice && <p>Precio: {formatPrice(product.price)}</p>}
             <p>Stock disponible: {product.stock}</p>
-
             <p>Calificación: {product.rating}/5</p>
 
-            <button
-                onClick={() => onAddToCart(product.id)}
-                disabled={isOutOfStock}
-            >
+            <Button disabled={isOutOfStock} onClick={() => setOpen(true)}>
                 {isOutOfStock ? "Sin stock" : "Agregar al carrito"}
-            </button>
+            </Button>
+
+            <Modal isOpen={open} onClose={() => setOpen(false)} title="Agregar al carrito">
+                <p>¿Agregar {product.name} al carrito?</p>
+                <Button onClick={confirm}>Confirmar</Button>
+            </Modal>
         </article>
     );
 }

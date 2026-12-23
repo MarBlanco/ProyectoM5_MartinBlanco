@@ -2,11 +2,11 @@
 
 E-commerce del Proyecto Integrador M5 Frontend (Henry). Un cliente del sector retail necesita vender online: los clientes navegan y compran; los administradores gestionan el catálogo y las órdenes.
 
-**Estado:** en desarrollo. Hoy funcionan el catálogo desde Firestore (filtro, búsqueda y paginación) y el enrutado. El avance está en [docs/sprints.md](docs/sprints.md).
+**Estado:** en desarrollo. Hoy funcionan el catálogo (filtro, búsqueda y paginado), el detalle, el ingreso con roles, el carrito, el checkout y el historial de órdenes. El avance está en [docs/sprints.md](docs/sprints.md).
 
 ## Stack
 
-React 19, TypeScript, Vite, React Router, Tailwind CSS, Context API, Firebase (Firestore), Vitest y React Testing Library. Previstos: Firebase Auth, AWS S3, Vercel Functions.
+React 19, TypeScript, Vite, React Router, Tailwind CSS, Context API + `useReducer`, Firebase (Auth y Firestore), Vitest y React Testing Library. Previstos: AWS S3, Vercel Functions.
 
 La consigna menciona React 18. Se usa React 19 por ser la versión estable actual y la usada en clase (ver [ADR-001](docs/decisions/decisions.md)).
 
@@ -29,7 +29,7 @@ Requiere Node 24.
 | `npm run test:watch` | Tests en modo observación |
 | `npm run test:coverage` | Tests con cobertura |
 
-Para cargar productos de ejemplo: `node scripts/seed-products.cjs`, con la variable `GOOGLE_APPLICATION_CREDENTIALS` apuntando a una clave de cuenta de servicio guardada fuera del repositorio.
+Para cargar productos de ejemplo: `npm run seed`, con la variable `GOOGLE_APPLICATION_CREDENTIALS` apuntando a una clave de cuenta de servicio guardada fuera del repositorio.
 
 ## Variables de entorno
 
@@ -38,6 +38,20 @@ Los nombres están en [.env.example](.env.example). Las `VITE_*` llegan al naveg
 ## Arquitectura
 
 La UI no llama a Firebase directamente: pasa por contextos y servicios. Detalle en [docs/architecture.md](docs/architecture.md) y decisiones en [docs/decisions/decisions.md](docs/decisions/decisions.md).
+
+## Convenciones
+
+Las de las clases del módulo:
+
+| Qué | Cómo |
+|---|---|
+| Carpetas | Por capa: `components`, `pages`, `contexts`, `services`, `types`, `hooks`, `routes` |
+| Contexto por dominio | `XContext.ts`, `XContext.types.ts`, `XProvider.tsx`, `useX.ts` (y `XReducer.ts`) |
+| Tipos globales | `types/x.types.ts` |
+| Servicios | `services/x.service.ts`; son lo único que habla con Firebase |
+| Componentes | `ui` (estilos), `feedback` (estados), `commerce`, `layout`, `auth` |
+| Acciones de reducer | `MAYÚSCULAS_CON_GUIONES` y `payload` |
+| Nombres e idioma | Código en inglés; explicaciones y commits en español |
 
 ## Límites conocidos
 

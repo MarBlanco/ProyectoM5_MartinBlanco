@@ -12,7 +12,7 @@ La UI no llama a Firebase directo: siempre pasa por `services`.
 api/presign.ts            Vercel Function (única que usa claves de AWS)
 vercel.json               rewrite de todas las rutas a index.html
 src/
-  components/{ui,feedback,commerce,admin,layout}
+  components/{ui,feedback,commerce,auth,admin,layout}
   pages/{,admin}
   routes/                 AppRoutes, ProtectedUserRoute, ProtectedAdminRoute
   contexts/{auth,products,cart,orders}/
@@ -22,9 +22,9 @@ src/
   hooks/                  useDebounce
   services/               auth, products, cart, orders, upload (*.service.ts)
   config/firebase.ts
-  types/                  Product, CartItem, Order, User, order.transitions
-  utils/                  mensajes de error, formato
-  test/                   setup, fixtures, renderWithProviders
+  types/                  product, cartItem, order, auth (*.types.ts)
+  utils/                  mensajes de error, formato, carrito guardado
+  test/                   setup, smoke, fixtures, renderWithProviders
 firestore.rules
 firestore.indexes.json
 ```
@@ -34,10 +34,10 @@ firestore.indexes.json
 | Estado | Dónde | Por qué |
 |---|---|---|
 | Sesión y rol | `AuthContext` | La fuente es Firebase (`onAuthStateChanged`); `loading` empieza en `true` |
-| Carrito | `CartContext` + `useReducer` | Varias acciones sobre la misma estructura; reducer puro y testeable |
-| Catálogo | `ProductsContext` | Lista, cursor y estados de carga |
-| Órdenes | `OrdersContext` + `useState` | No precarga: depende del rol y de qué se pide |
-| Formularios y búsqueda | Estado local | No lo necesita nadie más |
+| Carrito | `CartContext` + `useReducer` (`CartState`, `CartAction`) | Varias acciones sobre la misma estructura; reducer puro y testeable |
+| Catálogo | `ProductsContext` | Lista, cursores por página, filtros y debounce |
+| Órdenes | `OrdersContext` + `useState`, `useCallback`, `useMemo` | No precarga: depende del rol y de qué se pide |
+| Formularios | Estado local | No lo necesita nadie más |
 
 Orden de providers: `BrowserRouter > Auth > Products > Cart > Orders`. Al cerrar sesión se limpian carrito y órdenes.
 
@@ -57,8 +57,8 @@ Los guards miran `loading`, después `user`, después `role`. `/playground` se c
 users/{uid}    { uid, email, displayName, role: 'customer' | 'admin', createdAt }
 products/{id}  { name, nameLower, description, price, stock, category, categoryId,
                  rating, imageUrl, createdAt, updatedAt }
-carts/{uid}    { items: [{ productId, quantity, addedAt }], updatedAt }
-orders/{id}    { userId, items: [{ productId, name, priceAtPurchase, imageUrl, quantity }],
+carts/{uid}    { items: [{ productId, quantity }], updatedAt }
+orders/{id}    { userId, items: [{ productId, name, price, imageUrl, categoryId, quantity }],
                  total, status: 'pending' | 'processing' | 'completed' | 'cancelled',
                  createdAt, updatedAt }
 ```

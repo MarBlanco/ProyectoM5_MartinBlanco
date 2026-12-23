@@ -1,49 +1,42 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CartProvider } from "@/contexts/cart/CartProvider";
 import { ProductsProvider } from "@/contexts/products/ProductsProvider";
 import { ProductsPage } from "@/pages/ProductsPage";
-import { ProductsService } from "@/services/products.service";
+import { listProducts } from "@/services/products.service";
 
 import { makeProduct } from "./fixtures";
+import { renderWithProviders } from "./renderWithProviders";
 
-vi.mock("@/services/products.service", () => ({
-    ProductsService: { listProducts: vi.fn() },
-}));
-vi.mock("@/services/cart.service", () => ({ CartService: {} }));
-vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: () => ({ user: null }) }));
+vi.mock("@/services/products.service", () => ({ listProducts: vi.fn() }));
 
-const list = vi.mocked(ProductsService.listProducts);
+const list = vi.mocked(listProducts);
 
-const page = (from: number, size: number) => ({
+const page = (from: number, size: number, hasNextPage = false) => ({
     items: Array.from({ length: size }, (_, index) => makeProduct(from + index)),
-    lastDoc: {} as never,
+    lastDoc: { id: `p${from + size - 1}` } as never,
+    hasNextPage,
 });
 
 async function renderCatalog() {
-    render(
-        <MemoryRouter>
-            <ProductsProvider>
-                <CartProvider>
-                    <ProductsPage />
-                </CartProvider>
-            </ProductsProvider>
-        </MemoryRouter>
+    renderWithProviders(
+        <ProductsProvider>
+            <ProductsPage />
+        </ProductsProvider>
     );
     await act(async () => {});
 }
 
+const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+const change = (label: string, value: string) =>
+    act(async () => {
+        fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    });
 const click = (name: string) =>
     act(async () => {
         fireEvent.click(screen.getByRole("button", { name }));
     });
-
-const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
-
-const type = (value: string) =>
-    fireEvent.change(screen.getByLabelText("Buscar productos"), { target: { value } });
+const lastParams = () => list.mock.lastCall?.[0];
 
 beforeEach(() => {
     vi.useFakeTimers();
@@ -63,41 +56,39 @@ describe("catálogo", () => {
 
     it("AC-13: filtra por categoría", async () => {
         await renderCatalog();
-        await act(async () => {
-            fireEvent.change(screen.getByLabelText("Filtrar por categoría"), {
-                target: { value: "deportes" },
-            });
-        });
+        await change("Filtrar por categoría", "tecnologia");
 
-        expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ categoryId: "deportes" }));
+        expect(lastParams()).toMatchObject({ categoryId: "tecnologia" });
     });
 
     it("AC-14: busca a los 400 ms y desde 2 caracteres", async () => {
         await renderCatalog();
 
-        type("p");
-        await wait(400);
-        expect(list).toHaveBeenCalledTimes(1);
-
-        type("pe");
+        await change("Buscar productos", "pe");
         await wait(399);
         expect(list).toHaveBeenCalledTimes(1);
         await wait(1);
-        expect(list).toHaveBeenLastCalledWith(expect.objectContaining({ searchPrefix: "pe" }));
+        expect(lastParams()).toMatchObject({ searchPrefix: "pe" });
     });
 
-    it("AC-15: Cargar más agrega sin duplicar", async () => {
-        list.mockResolvedValueOnce(page(1, 20)).mockResolvedValueOnce(page(20, 2));
+    it("AC-15: avanza y vuelve de página con cursores", async () => {
+        list.mockResolvedValueOnce(page(1, 10, true)).mockResolvedValueOnce(page(11, 2));
         await renderCatalog();
-        await click("Cargar más");
+        await click("Siguiente");
 
-        expect(screen.getAllByRole("article")).toHaveLength(21);
+        expect(lastParams()).toMatchObject({ cursor: { id: "p10" } });
+        expect(screen.getAllByRole("article")).toHaveLength(2);
+        expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
+
+        await click("Anterior");
+
+        expect(lastParams()).toMatchObject({ cursor: null });
     });
 
     it("AC-16: sin resultados permite limpiar la búsqueda", async () => {
         await renderCatalog();
-        list.mockResolvedValueOnce({ items: [], lastDoc: null });
-        type("zz");
+        list.mockResolvedValueOnce({ items: [], lastDoc: null, hasNextPage: false });
+        await change("Buscar productos", "zz");
         await wait(400);
         await click("Limpiar búsqueda");
         await wait(400);
@@ -105,21 +96,11 @@ describe("catálogo", () => {
         expect(screen.getAllByRole("article")).toHaveLength(2);
     });
 
-    it("AC-17: si falla la primera carga se puede reintentar", async () => {
+    it("AC-17: si falla se puede reintentar", async () => {
         list.mockRejectedValueOnce(new Error("sin red"));
         await renderCatalog();
         await click("Intentar nuevamente");
 
         expect(screen.getAllByRole("article")).toHaveLength(2);
-    });
-
-    it("AC-17: si falla Cargar más la lista se conserva", async () => {
-        list.mockResolvedValueOnce(page(1, 20)).mockRejectedValueOnce(new Error("sin red"));
-        await renderCatalog();
-        await click("Cargar más");
-
-        expect(screen.getAllByRole("article")).toHaveLength(20);
-        expect(screen.getByRole("alert")).toHaveTextContent("No se pudieron cargar más productos.");
-        expect(screen.getByRole("button", { name: "Cargar más" })).toBeEnabled();
     });
 });

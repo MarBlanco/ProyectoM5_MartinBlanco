@@ -1,3 +1,4 @@
+export type CategoryId = "deportes" | "accesorios" | "tecnologia";
 
 export interface Product {
     id: string;
@@ -7,7 +8,7 @@ export interface Product {
     price: number;
     stock: number;
     category: string;
-    categoryId: string;
+    categoryId: CategoryId;
     rating: number;
     imageUrl: string;
 }

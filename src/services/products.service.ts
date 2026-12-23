@@ -11,84 +11,76 @@ import {
     startAt,
     where,
     type DocumentSnapshot,
+    type QueryConstraint,
 } from "firebase/firestore";
 
-import { db } from "../config/firebase";
-import type { Product } from "../types/Product";
+import { db } from "@/config/firebase";
+import type { Product } from "@/types/product.types";
 
-export interface ProductQueryParams {
+export type ListProductsParams = {
     categoryId?: string | null;
-    searchPrefix?: string;
-    pageSize: number;
+    searchPrefix?: string; // en minúsculas
+    pageSize?: number;
     cursor?: DocumentSnapshot | null;
-}
+};
 
-export interface ProductsResult {
+export type ListProductsResult = {
     items: Product[];
     lastDoc: DocumentSnapshot | null;
-}
+    hasNextPage: boolean;
+};
 
-const mapProduct = (document: DocumentSnapshot): Product => {
+// Centraliza el id (vive fuera del documento) y los valores por defecto.
+function mapProduct(document: DocumentSnapshot): Product {
     const data = document.data() ?? {};
 
     return {
         id: document.id,
         name: typeof data.name === "string" ? data.name : "",
         nameLower:
-            typeof data.nameLower === "string"
-                ? data.nameLower
-                : String(data.name ?? "").toLowerCase(),
+            typeof data.nameLower === "string" ? data.nameLower : String(data.name ?? "").toLowerCase(),
         description: typeof data.description === "string" ? data.description : "",
         price: typeof data.price === "number" ? data.price : 0,
         stock: typeof data.stock === "number" ? data.stock : 0,
         category: typeof data.category === "string" ? data.category : "",
-        categoryId: typeof data.categoryId === "string" ? data.categoryId : "",
+        categoryId: data.categoryId,
         rating: typeof data.rating === "number" ? data.rating : 0,
         imageUrl: typeof data.imageUrl === "string" ? data.imageUrl : "",
     };
-};
+}
 
-export const ProductsService = {
-    /** Devuelve null si no existe un producto con ese id. */
-    async getProduct(productId: string): Promise<Product | null> {
-        const snapshot = await getDoc(doc(db, "products", productId));
+export async function listProducts(params: ListProductsParams = {}): Promise<ListProductsResult> {
+    const { categoryId, searchPrefix, pageSize = 10, cursor } = params;
+    const constraints: QueryConstraint[] = [];
 
-        return snapshot.exists() ? mapProduct(snapshot) : null;
-    },
+    if (categoryId) constraints.push(where("categoryId", "==", categoryId));
 
-    async listProducts(params: ProductQueryParams): Promise<ProductsResult> {
-        const productsRef = collection(db, "products");
+    // Paginar exige ordenar siempre.
+    constraints.push(orderBy("nameLower"));
 
-        const constraints = [];
+    if (searchPrefix && searchPrefix.length >= 2) {
+        constraints.push(startAt(searchPrefix));
+        constraints.push(endAt(`${searchPrefix}\uf8ff`));
+    }
 
-        if (params.categoryId) {
-            constraints.push(where("categoryId", "==", params.categoryId));
-        }
+    if (cursor) constraints.push(startAfter(cursor));
 
-        constraints.push(orderBy("nameLower"));
+    // Se pide uno más para saber si hay página siguiente.
+    constraints.push(limit(pageSize + 1));
 
-        const searchPrefix = params.searchPrefix?.trim().toLowerCase();
+    const snapshot = await getDocs(query(collection(db, "products"), ...constraints));
+    const pageDocs = snapshot.docs.slice(0, pageSize);
 
-        if (searchPrefix) {
-            constraints.push(startAt(searchPrefix));
-            constraints.push(endAt(`${searchPrefix}\uf8ff`));
-        }
+    return {
+        items: pageDocs.map(mapProduct),
+        lastDoc: pageDocs.at(-1) ?? null,
+        hasNextPage: snapshot.docs.length > pageSize,
+    };
+}
 
-        if (params.cursor) {
-            constraints.push(startAfter(params.cursor));
-        }
+/** Devuelve null si no existe un producto con ese id. */
+export async function getProductById(productId: string): Promise<Product | null> {
+    const snapshot = await getDoc(doc(db, "products", productId));
 
-        constraints.push(limit(params.pageSize));
-
-        const productsQuery = query(productsRef, ...constraints);
-        const snapshot = await getDocs(productsQuery);
-
-        const items = snapshot.docs.map(mapProduct);
-        const lastDoc = snapshot.docs[snapshot.docs.length - 1] ?? null;
-
-        return {
-            items,
-            lastDoc,
-        };
-    },
-};
+    return snapshot.exists() ? mapProduct(snapshot) : null;
+}

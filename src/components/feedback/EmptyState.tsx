@@ -1,28 +1,20 @@
+import type { ReactNode } from "react";
+
+import { Title } from "@/components/ui/Title";
 
 interface EmptyStateProps {
     title: string;
     description?: string;
-    actionLabel?: string;
-    onAction?: () => void;
+    // Acción o enlace para salir del estado vacío.
+    children?: ReactNode;
 }
 
-export function EmptyState({
-    title,
-    description,
-    actionLabel,
-    onAction,
-}: EmptyStateProps) {
+export function EmptyState({ title, description, children }: EmptyStateProps) {
     return (
-        <div className="empty-state">
-            <h3>{title}</h3>
-
+        <div className="flex flex-col items-start gap-3 py-4">
+            <Title size="h2">{title}</Title>
             {description && <p>{description}</p>}
-
-            {actionLabel && onAction && (
-                <button onClick={onAction}>
-                    {actionLabel}
-                </button>
-            )}
+            {children}
         </div>
     );
 }

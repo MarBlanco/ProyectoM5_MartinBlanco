@@ -4,13 +4,14 @@
 `orders.service` con transacción, `OrdersContext`, páginas de checkout y confirmación, reglas de `orders` y tests.
 
 ## Cómo lo explica el profe
-Lectura 8. Minuto del video: _completar en el repaso_.
+Lectura 8. Video 8: servicio y converter (m15), transacción (m24), provider (m45).
 
 ## Líneas clave del código
 - `runTransaction`: o se crea la orden y baja el stock, o no pasa nada.
 - Primero todas las lecturas y después las escrituras.
 - El precio sale del producto leído en la transacción.
-- `busyRef` frena el doble clic; el id se guarda para reintentar.
+- `busyRef` e `isSubmitting` frenan el doble clic; el id se guarda para reintentar.
+- `orderConverter` pasa `Timestamp` a `Date`.
 
 ## Errores que aparecieron y cómo se resolvieron
 Ninguno.

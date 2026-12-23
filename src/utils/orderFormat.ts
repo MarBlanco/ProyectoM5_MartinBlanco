@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@/types/Order";
+import type { OrderStatus } from "@/types/order.types";
 
 export const statusLabels: Record<OrderStatus, string> = {
     pending: "Pendiente",

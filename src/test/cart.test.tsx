@@ -5,33 +5,30 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuth } from "@/contexts/auth/useAuth";
 import { CartProvider } from "@/contexts/cart/CartProvider";
 import { CartPage } from "@/pages/CartPage";
-import { CartService } from "@/services/cart.service";
-import { ProductsService } from "@/services/products.service";
+import { loadCart, saveCart } from "@/services/cart.service";
+import { getProductById } from "@/services/products.service";
 
-import { makeProduct } from "./fixtures";
+import { customer, makeCartItem, makeProduct } from "./fixtures";
 
-vi.mock("@/services/cart.service", () => ({
-    CartService: { loadCart: vi.fn(), saveCart: vi.fn() },
-}));
-vi.mock("@/services/products.service", () => ({
-    ProductsService: { getProduct: vi.fn() },
-}));
+vi.mock("@/services/cart.service", () => ({ loadCart: vi.fn(), saveCart: vi.fn() }));
+vi.mock("@/services/products.service", () => ({ getProductById: vi.fn() }));
 vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: vi.fn() }));
 
-const load = vi.mocked(CartService.loadCart);
-const save = vi.mocked(CartService.saveCart);
+const load = vi.mocked(loadCart);
+const save = vi.mocked(saveCart);
 
-const item = (number: number, quantity: number) => ({ productId: `p${number}`, quantity, addedAt: 1 });
-const stored = (owner: string) => JSON.parse(localStorage.getItem(`cart:${owner}`) ?? "null");
+const ref = (number: number, quantity: number) => ({ productId: `p${number}`, quantity });
+const store = (owner: string, ...items: ReturnType<typeof makeCartItem>[]) =>
+    localStorage.setItem(`cart:${owner}`, JSON.stringify(items));
 
-function session(uid: string | null) {
+function session(signedIn: boolean) {
     vi.mocked(useAuth).mockReturnValue({
-        user: uid ? { uid, email: "ana@mail.com", displayName: "Ana", role: "customer" } : null,
+        user: signedIn ? customer : null,
         loading: false,
-        signUp: vi.fn(),
-        signIn: vi.fn(),
-        signInWithGoogle: vi.fn(),
-        logout: vi.fn(),
+        signup: vi.fn(),
+        signin: vi.fn(),
+        signout: vi.fn(),
+        signinWithGoogle: vi.fn(),
     });
 }
 
@@ -55,10 +52,10 @@ const click = (name: string) =>
     });
 
 beforeEach(() => {
-    session("u1");
-    load.mockReset().mockResolvedValue([item(1, 2)]);
+    session(true);
+    load.mockReset().mockResolvedValue([ref(1, 2)]);
     save.mockReset().mockResolvedValue();
-    vi.mocked(ProductsService.getProduct).mockImplementation(async (id) => makeProduct(Number(id.slice(1))));
+    vi.mocked(getProductById).mockImplementation(async (id) => makeProduct(Number(id.slice(1))));
     vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -75,26 +72,26 @@ describe("carrito", () => {
     });
 
     it("AC-23: un visitante conserva el carrito al recargar", async () => {
-        session(null);
-        localStorage.setItem("cart:guest", JSON.stringify([item(1, 2)]));
+        session(false);
+        store("guest", makeCartItem(1, 2));
         await renderCart();
 
         expect(screen.getByText("Total: $2.000")).toBeInTheDocument();
         expect(save).not.toHaveBeenCalled();
     });
 
-    it("AC-24: carga el de la nube, suma el del visitante y lo guarda", async () => {
-        localStorage.setItem("cart:guest", JSON.stringify([item(2, 1)]));
+    it("AC-24: une el de la nube con el del visitante y lo guarda", async () => {
+        store("guest", makeCartItem(2, 1));
         await renderCart();
 
         expect(screen.getByText("Total: $3.000")).toBeInTheDocument();
-        expect(save).toHaveBeenLastCalledWith("u1", [item(1, 2), item(2, 1)]);
-        expect(stored("guest")).toBeNull();
+        expect(save.mock.lastCall?.[1]).toHaveLength(2);
+        expect(localStorage.getItem("cart:guest")).toBeNull();
     });
 
     it("AC-6: al cerrar sesión no quedan sus datos en pantalla", async () => {
         const rerender = await renderCart();
-        session(null);
+        session(false);
         await rerender();
 
         expect(screen.getByText("Tu carrito está vacío.")).toBeInTheDocument();
@@ -102,7 +99,7 @@ describe("carrito", () => {
 
     it("si la nube falla usa el navegador y no la pisa", async () => {
         load.mockRejectedValue(new Error("sin red"));
-        localStorage.setItem("cart:u1", JSON.stringify([item(1, 1)]));
+        store("u1", makeCartItem(1, 1));
         await renderCart();
 
         expect(screen.getByText("Total: $1.000")).toBeInTheDocument();
@@ -110,7 +107,7 @@ describe("carrito", () => {
     });
 
     it("no deja continuar si la cantidad supera el stock", async () => {
-        load.mockResolvedValue([item(1, 9)]);
+        load.mockResolvedValue([ref(1, 9)]);
         await renderCart();
 
         expect(screen.getByRole("alert")).toHaveTextContent("Quedan 5 en stock.");

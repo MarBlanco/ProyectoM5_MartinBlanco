@@ -1,46 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { LoadingState } from "@/components/feedback/LoadingState";
-import { OrdersService } from "@/services/orders.service";
-import type { Order } from "@/types/Order";
-import { formatDate, statusLabels } from "@/utils/orderFormat";
+import { Title } from "@/components/ui/Title";
+import { useOrders } from "@/contexts/orders/useOrders";
 import { formatPrice } from "@/utils/formatPrice";
+import { formatDate, statusLabels } from "@/utils/orderFormat";
 
 export function OrderDetailPage() {
     const { orderId = "" } = useParams();
-    const [result, setResult] = useState<{ orderId: string; order: Order | null } | null>(null);
+    const { currentOrder, loadedOrderId, loadOrder, clearCurrentOrder } = useOrders();
 
     useEffect(() => {
-        let active = true;
+        void loadOrder(orderId);
+    }, [orderId, loadOrder]);
 
-        OrdersService.getOrder(orderId)
-            .catch((error: unknown) => {
-                // Una orden ajena la rechazan las reglas: se muestra igual que una inexistente.
-                console.error("Error al cargar la orden:", error);
-                return null;
-            })
-            .then((order) => {
-                if (active) setResult({ orderId, order });
-            });
+    useEffect(() => clearCurrentOrder, [clearCurrentOrder]);
 
-        return () => {
-            active = false;
-        };
-    }, [orderId]);
+    if (loadedOrderId !== orderId) return <LoadingState message="Cargando orden..." />;
 
-    if (result?.orderId !== orderId) return <LoadingState message="Cargando orden..." />;
-
-    const { order } = result;
+    const order = currentOrder;
 
     if (!order) {
         return (
-            <main className="flex flex-col items-start gap-3">
-                <h1>Orden no encontrada</h1>
+            <EmptyState title="Orden no encontrada">
                 <Link to="/orders" className="underline">
                     Volver a mis órdenes
                 </Link>
-            </main>
+            </EmptyState>
         );
     }
 
@@ -49,7 +37,7 @@ export function OrderDetailPage() {
             <Link to="/orders" className="underline">
                 Volver a mis órdenes
             </Link>
-            <h1 className="break-all">Orden {order.id}</h1>
+            <Title>Orden {order.id}</Title>
             <p>
                 {formatDate(order.createdAt)} · {statusLabels[order.status]}
             </p>
@@ -58,9 +46,9 @@ export function OrderDetailPage() {
                 {order.items.map((item) => (
                     <li key={item.productId} className="flex justify-between gap-3 py-2">
                         <span>
-                            {item.quantity} × {item.name} ({formatPrice(item.priceAtPurchase)} c/u)
+                            {item.quantity} × {item.name} ({formatPrice(item.price)} c/u)
                         </span>
-                        <span>{formatPrice(item.priceAtPurchase * item.quantity)}</span>
+                        <span>{formatPrice(item.price * item.quantity)}</span>
                     </li>
                 ))}
             </ul>

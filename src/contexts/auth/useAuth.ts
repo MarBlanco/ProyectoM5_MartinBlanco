@@ -2,7 +2,7 @@ import { useContext } from "react";
 
 import { AuthContext } from "./AuthContext";
 
-export function useAuth() {
+export const useAuth = () => {
     const context = useContext(AuthContext);
 
     if (context === undefined) {
@@ -10,4 +10,4 @@ export function useAuth() {
     }
 
     return context;
-}
+};
