@@ -1,0 +1,9 @@
+# Notas de uso de IA
+
+Borrador de la bitácora del README. Cada entrada: lo que pregunté, lo que aprendí y lo que decidí. La columna "Qué aprendí" la escribo yo con mis palabras.
+
+| Fecha | Tema | Lo que pregunté | Respuesta de la IA | Qué aprendí | Decisión |
+|---|---|---|---|---|---|
+| 2026-12-23 | Planificación | "Podés generar un spec driven para tener todas las especificaciones del proyecto, separado en sprints y tickets" | Especificación con criterios de aceptación, arquitectura, decisiones y sprints | _completar_ | Trabajar ticket por ticket, con una rama por ticket |
+| 2026-12-23 | Validación técnica | "Si la versión más nueva de React te permite hacer todo, lo hacemos con esa" | Las librerías del proyecto soportan React 19; la consigna dice 18 | _completar_ | React 19, aclarado en el README |
+| 2026-12-23 | Seguridad | "Alguien malicioso podría bajar stock por fuera de la app: ¿qué medidas vas a tomar?" | Comparó una función del servidor con una transacción en el front | _completar_ | Transacción en el front y límite documentado |

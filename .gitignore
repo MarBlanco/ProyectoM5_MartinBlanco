@@ -16,6 +16,7 @@ dist/
 dist-ssr/
 build/
 coverage/
+.vitest/
 *.local
 
 # Variables de entorno y secretos
@@ -36,7 +37,7 @@ firebase-adminsdk*.json
 
 # Configuración privada
 .npmrc
-.claude/settings.local.json
+.claude/
 
 # Editores
 .vscode/*
