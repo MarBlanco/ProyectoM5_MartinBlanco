@@ -20,6 +20,7 @@ export function Layout() {
                     {import.meta.env.DEV && (
                         <NavLink to="/playground">Playground</NavLink>
                     )}
+                    {user && <NavLink to="/orders">Mis órdenes</NavLink>}
                     {user?.role === "admin" && <NavLink to="/admin">Panel</NavLink>}
                     {!loading &&
                         (user ? (

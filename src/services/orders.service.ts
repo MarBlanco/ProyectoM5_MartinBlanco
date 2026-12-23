@@ -1,8 +1,19 @@
-import { collection, doc, runTransaction, serverTimestamp } from "firebase/firestore";
+import {
+    collection,
+    doc,
+    getDoc,
+    getDocs,
+    orderBy,
+    query,
+    runTransaction,
+    serverTimestamp,
+    where,
+    type DocumentData,
+} from "firebase/firestore";
 
 import { db } from "@/config/firebase";
 import type { CartItem } from "@/types/CartItem";
-import type { OrderItem } from "@/types/Order";
+import type { Order, OrderItem } from "@/types/Order";
 
 /** Algún producto no tiene stock suficiente o ya no existe. */
 export class StockError extends Error {
@@ -12,7 +23,30 @@ export class StockError extends Error {
     }
 }
 
+const mapOrder = (id: string, data: DocumentData): Order => ({
+    id,
+    userId: data.userId,
+    items: data.items ?? [],
+    total: data.total,
+    status: data.status,
+    createdAt: data.createdAt?.toDate() ?? null,
+});
+
 export const OrdersService = {
+    async listOrders(userId: string): Promise<Order[]> {
+        const snapshot = await getDocs(
+            query(collection(db, "orders"), where("userId", "==", userId), orderBy("createdAt", "desc"))
+        );
+
+        return snapshot.docs.map((document) => mapOrder(document.id, document.data()));
+    },
+
+    async getOrder(orderId: string): Promise<Order | null> {
+        const snapshot = await getDoc(doc(db, "orders", orderId));
+
+        return snapshot.exists() ? mapOrder(snapshot.id, snapshot.data()) : null;
+    },
+
     // El id se genera antes de escribir: un reintento usa el mismo (ADR-008).
     newOrderId: () => doc(collection(db, "orders")).id,
 

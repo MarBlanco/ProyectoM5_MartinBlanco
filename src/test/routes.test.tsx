@@ -20,6 +20,8 @@ vi.mock("@/pages/PlaygroundPage",() => ({
 vi.mock("@/contexts/cart/useCart", () => ({ useCart: () => ({ total: 3 }) }));
 vi.mock("@/pages/CartPage", () => ({ CartPage: () => <h1>Carrito</h1> }));
 vi.mock("@/pages/CheckoutPage", () => ({ CheckoutPage: () => <h1>Checkout</h1> }));
+vi.mock("@/pages/OrdersPage", () => ({ OrdersPage: () => <h1>Órdenes</h1> }));
+vi.mock("@/pages/OrderDetailPage", () => ({ OrderDetailPage: () => <h1>Orden</h1> }));
 vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: vi.fn() }));
 vi.mock("@/pages/SignInPage", () => ({
     SignInPage: () => <h1>Pantalla de ingreso</h1>,

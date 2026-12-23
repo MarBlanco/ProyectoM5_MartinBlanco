@@ -4,6 +4,8 @@ import { Layout } from "@/components/layout/Layout";
 import { CartPage } from "@/pages/CartPage";
 import { CheckoutPage } from "@/pages/CheckoutPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { OrderDetailPage } from "@/pages/OrderDetailPage";
+import { OrdersPage } from "@/pages/OrdersPage";
 import { OrderSuccessPage } from "@/pages/OrderSuccessPage";
 import { PendingPage } from "@/pages/PendingPage";
 import { PlaygroundPage } from "@/pages/PlaygroundPage";
@@ -28,7 +30,8 @@ export function AppRoutes() {
                     <Route path="cart" element={<CartPage />} />
                     <Route path="checkout" element={<CheckoutPage />} />
                     <Route path="checkout/success/:orderId" element={<OrderSuccessPage />} />
-                    <Route path="orders" element={<PendingPage title="Mis órdenes" />} />
+                    <Route path="orders" element={<OrdersPage />} />
+                    <Route path="orders/:orderId" element={<OrderDetailPage />} />
                 </Route>
                 <Route element={<ProtectedAdminRoute />}>
                     <Route path="admin" element={<PendingPage title="Panel de administración" />} />
