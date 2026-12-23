@@ -10,7 +10,10 @@ import type { UserRole } from "@/types/User";
 vi.mock("@/pages/ProductsPage", () => ({
     ProductsPage: () => <h1>Catálogo</h1>,
 }));
-vi.mock("@/pages/PlaygroundPage", () => ({
+vi.mock("@/pages/ProductDetailPage", () => ({
+    ProductDetailPage: () => <h1>Detalle</h1>,
+}));
+vi.mock("@/pages/PlaygroundPage",() => ({
     PlaygroundPage: () => <h1>Playground</h1>,
 }));
 
