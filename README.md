@@ -8,7 +8,7 @@ E-commerce del Proyecto Integrador M5 Frontend (Henry). Un cliente del sector re
 
 React 19, TypeScript, Vite, React Router, Tailwind CSS, Context API, Firebase (Firestore), Vitest y React Testing Library. Previstos: Firebase Auth, AWS S3, Vercel Functions.
 
-La consigna menciona React 18. Se usa React 19 por ser la versión estable actual y la usada en clase (ver [ADR-001](docs/decisions/decisiones.md)).
+La consigna menciona React 18. Se usa React 19 por ser la versión estable actual y la usada en clase (ver [ADR-001](docs/decisions/decisions.md)).
 
 ## Instalación
 
@@ -37,7 +37,7 @@ Los nombres están en [.env.example](.env.example). Las `VITE_*` llegan al naveg
 
 ## Arquitectura
 
-La UI no llama a Firebase directamente: pasa por contextos y servicios. Detalle en [docs/architecture.md](docs/architecture.md) y decisiones en [docs/decisions/decisiones.md](docs/decisions/decisiones.md).
+La UI no llama a Firebase directamente: pasa por contextos y servicios. Detalle en [docs/architecture.md](docs/architecture.md) y decisiones en [docs/decisions/decisions.md](docs/decisions/decisions.md).
 
 ## Límites conocidos
 

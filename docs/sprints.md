@@ -3,11 +3,12 @@
 ## Forma de trabajo
 
 - Ticket = Issue de GitHub. Sprint = Milestone. Tablero: Todo, Doing, Done.
-- Una rama por ticket (`feat/T12-cart-reducer`), commits convencionales y un PR con `Closes #n`.
-- Se mergea solo con lint, tests y build en verde. Tag al cerrar cada sprint.
-- Se pide autorización antes de cada push o PR.
+- Una rama corta por ticket (`feat/T12-cart-reducer`). Al terminar, `main` avanza hasta ella (fast-forward) y se sube. Sin PRs.
+- Commits convencionales: tipo en inglés y descripción en español (`feat: agregar componentes reutilizables`).
+- Nombres de ramas, archivos, carpetas y código en inglés; explicaciones en español.
+- Se sube a `main` solo con lint, tests y build en verde. Tag al cerrar cada sprint.
 
-**Terminado significa:** criterios cumplidos, tests en verde, probado en el navegador, apunte escrito en `docs/apuntes/`, entrada de bitácora si se usó IA y que puedas explicarlo.
+**Terminado significa:** criterios cumplidos, tests en verde, probado en el navegador, apunte escrito en `docs/notes/`, entrada de bitácora si se usó IA y que puedas explicarlo.
 
 ## Calendario propuesto
 
