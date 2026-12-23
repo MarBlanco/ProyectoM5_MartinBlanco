@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import App from "./App";
-import { AppProviders } from "./AppProviders";
+import { AppProviders } from "./contexts/AppProviders";
 
 import "./index.css";
 

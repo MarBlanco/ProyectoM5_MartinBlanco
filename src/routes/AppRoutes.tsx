@@ -1,48 +1,22 @@
+import { Route, Routes } from "react-router-dom";
 
-import { useEffect, useState } from "react";
-
-import { ProductsPage } from "../pages/ProductsPage";
-import { PlaygroundPage } from "../pages/PlaygroundPage";
+import { Layout } from "@/components/layout/Layout";
+import { NotFoundPage } from "@/pages/NotFoundPage";
+import { PlaygroundPage } from "@/pages/PlaygroundPage";
+import { ProductsPage } from "@/pages/ProductsPage";
 
 export function AppRoutes() {
-    const [currentPath, setCurrentPath] = useState(
-        window.location.pathname
-    ); // Guarda la ruta actual.
-
-    useEffect(() => {
-        const handlePopState = () => {
-            setCurrentPath(window.location.pathname);
-        }; // Detecta Atrás y Adelante del navegador.
-
-        window.addEventListener("popstate", handlePopState);
-
-        return () => {
-            window.removeEventListener("popstate", handlePopState);
-        };
-    }, []);
-
-    const navigate = (path: string) => {
-        window.history.pushState({}, "", path);
-        setCurrentPath(path);
-    }; // Cambia la ruta sin recargar la página.
-
     return (
-        <>
-            <nav>
-                <button onClick={() => navigate("/")}>
-                    Productos
-                </button>
-
-                <button onClick={() => navigate("/playground")}>
-                    Playground
-                </button>
-            </nav>
-
-            {currentPath === "/playground" ? (
-                <PlaygroundPage />
-            ) : (
-                <ProductsPage />
-            )}
-        </>
+        <Routes>
+            <Route element={<Layout />}>
+                <Route index element={<ProductsPage />} />
+                <Route path="products" element={<ProductsPage />} />
+                {/* El playground solo existe en desarrollo. */}
+                {import.meta.env.DEV && (
+                    <Route path="playground" element={<PlaygroundPage />} />
+                )}
+                <Route path="*" element={<NotFoundPage />} />
+            </Route>
+        </Routes>
     );
 }
