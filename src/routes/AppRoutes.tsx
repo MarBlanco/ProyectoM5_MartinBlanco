@@ -2,7 +2,9 @@ import { Route, Routes } from "react-router-dom";
 
 import { Layout } from "@/components/layout/Layout";
 import { CartPage } from "@/pages/CartPage";
+import { CheckoutPage } from "@/pages/CheckoutPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { OrderSuccessPage } from "@/pages/OrderSuccessPage";
 import { PendingPage } from "@/pages/PendingPage";
 import { PlaygroundPage } from "@/pages/PlaygroundPage";
 import { ProductDetailPage } from "@/pages/ProductDetailPage";
@@ -24,7 +26,8 @@ export function AppRoutes() {
                 <Route path="signup" element={<SignUpPage />} />
                 <Route element={<ProtectedUserRoute />}>
                     <Route path="cart" element={<CartPage />} />
-                    <Route path="checkout" element={<PendingPage title="Checkout" />} />
+                    <Route path="checkout" element={<CheckoutPage />} />
+                    <Route path="checkout/success/:orderId" element={<OrderSuccessPage />} />
                     <Route path="orders" element={<PendingPage title="Mis órdenes" />} />
                 </Route>
                 <Route element={<ProtectedAdminRoute />}>

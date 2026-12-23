@@ -3,6 +3,7 @@ import { BrowserRouter } from "react-router-dom";
 
 import { AuthProvider } from "./auth/AuthProvider";
 import { CartProvider } from "./cart/CartProvider";
+import { OrdersProvider } from "./orders/OrdersProvider";
 import { ProductsProvider } from "./products/ProductsProvider";
 
 interface AppProvidersProps {
@@ -14,7 +15,9 @@ export function AppProviders({ children }: AppProvidersProps) {
         <BrowserRouter>
             <AuthProvider>
                 <ProductsProvider>
-                    <CartProvider>{children}</CartProvider>
+                    <CartProvider>
+                        <OrdersProvider>{children}</OrdersProvider>
+                    </CartProvider>
                 </ProductsProvider>
             </AuthProvider>
         </BrowserRouter>

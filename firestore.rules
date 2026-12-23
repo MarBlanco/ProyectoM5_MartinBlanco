@@ -44,6 +44,24 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
-    // orders se agrega con su ticket; lo no declarado queda denegado.
+    // Cada orden la crea su dueño en "pending" y nadie la borra.
+    match /orders/{orderId} {
+      // resource == null: permite preguntar si el id ya existe antes de crearla.
+      allow get: if signedIn()
+        && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow list: if signedIn()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.total is number
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['userId', 'items', 'total', 'status', 'createdAt', 'updatedAt']);
+      // El cambio de estado del admin se agrega con T20.
+    }
+
+    // Lo no declarado queda denegado.
   }
 }
