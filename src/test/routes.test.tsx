@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -45,97 +45,102 @@ const heading = (name: string) => screen.queryByRole("heading", { name });
 
 beforeEach(() => session());
 
-function renderAt(path: string) {
+async function renderAt(path: string) {
     render(
         <MemoryRouter initialEntries={[path]}>
             <AppRoutes />
         </MemoryRouter>
     );
+    // Las páginas se cargan bajo demanda.
+    // Hay contenido cuando aparece un título o la verificación de sesión.
+    await waitFor(() =>
+        expect(screen.queryByRole("heading") ?? screen.queryByText("Verificando tu sesión...")).not.toBeNull()
+    );
 }
 
 describe("AppRoutes", () => {
-    it("muestra el inicio en /", () => {
-        renderAt("/");
+    it("muestra el inicio en /", async () => {
+        await renderAt("/");
 
         expect(heading("Patagonix Shop")).toBeInTheDocument();
     });
 
-    it("muestra el catálogo en /products", () => {
-        renderAt("/products");
+    it("muestra el catálogo en /products", async () => {
+        await renderAt("/products");
 
         expect(screen.getByRole("heading", { name: "Catálogo" })).toBeInTheDocument();
     });
 
-    it("muestra la página 404 en una ruta inexistente", () => {
-        renderAt("/no-existe");
+    it("muestra la página 404 en una ruta inexistente", async () => {
+        await renderAt("/no-existe");
 
         expect(screen.getByRole("heading", { name: "Página no encontrada" })).toBeInTheDocument();
     });
 });
 
 describe("rutas protegidas", () => {
-    it.each(["/cart", "/checkout", "/orders", "/admin"])("AC-7: un visitante en %s va al ingreso", (path) => {
-        renderAt(path);
+    it.each(["/cart", "/checkout", "/orders", "/admin"])("AC-7: un visitante en %s va al ingreso", async (path) => {
+        await renderAt(path);
 
         expect(heading("Pantalla de ingreso")).toBeInTheDocument();
     });
 
-    it("AC-8: un customer en /admin vuelve al inicio", () => {
+    it("AC-8: un customer en /admin vuelve al inicio", async () => {
         session("customer");
-        renderAt("/admin");
+        await renderAt("/admin");
 
         expect(heading("Patagonix Shop")).toBeInTheDocument();
     });
 
-    it("deja entrar al admin", () => {
+    it("deja entrar al admin", async () => {
         session("admin");
-        renderAt("/admin");
+        await renderAt("/admin");
 
         expect(screen.getByRole("navigation", { name: "Administración" })).toBeInTheDocument();
         expect(screen.queryByRole("navigation", { name: "Principal" })).not.toBeInTheDocument();
     });
 
-    it("AC-9: mientras carga el rol no redirige", () => {
+    it("AC-9: mientras carga el rol no redirige", async () => {
         session(undefined, true);
-        renderAt("/admin");
+        await renderAt("/admin");
 
         expect(screen.getByText("Verificando tu sesión...")).toBeInTheDocument();
         expect(heading("Pantalla de ingreso")).not.toBeInTheDocument();
     });
 
-    it("AC-10: sin rol válido no hay permisos", () => {
+    it("AC-10: sin rol válido no hay permisos", async () => {
         session(null);
-        renderAt("/orders");
+        await renderAt("/orders");
 
         expect(heading("Patagonix Shop")).toBeInTheDocument();
     });
 });
 
 describe("header", () => {
-    it("AC-25: muestra la cantidad de unidades del carrito", () => {
-        renderAt("/");
+    it("AC-25: muestra la cantidad de unidades del carrito", async () => {
+        await renderAt("/");
 
         expect(screen.getByRole("link", { name: "Carrito (3)" })).toBeInTheDocument();
     });
 
-    it("AC-11: un visitante ve Ingresar y no ve el panel", () => {
-        renderAt("/");
+    it("AC-11: un visitante ve Ingresar y no ve el panel", async () => {
+        await renderAt("/");
 
         expect(screen.getByRole("link", { name: "Ingresar" })).toBeInTheDocument();
         expect(screen.queryByRole("link", { name: "Panel" })).not.toBeInTheDocument();
     });
 
-    it("AC-11: un customer ve Salir y no ve el panel", () => {
+    it("AC-11: un customer ve Salir y no ve el panel", async () => {
         session("customer");
-        renderAt("/");
+        await renderAt("/");
 
         expect(screen.getByRole("button", { name: "Salir" })).toBeInTheDocument();
         expect(screen.queryByRole("link", { name: "Panel" })).not.toBeInTheDocument();
     });
 
-    it("AC-11: un admin ve el acceso al panel", () => {
+    it("AC-11: un admin ve el acceso al panel", async () => {
         session("admin");
-        renderAt("/");
+        await renderAt("/");
 
         expect(screen.getByRole("link", { name: "Panel" })).toBeInTheDocument();
     });

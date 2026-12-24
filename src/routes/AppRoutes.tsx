@@ -1,25 +1,32 @@
+import { lazy } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { AdminLayout } from "@/components/admin/AdminLayout";
-import { AdminOrderList } from "@/components/admin/AdminOrderList";
-import { AdminProductForm } from "@/components/admin/AdminProductForm";
-import { AdminProductList } from "@/components/admin/AdminProductList";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { CartPage } from "@/pages/CartPage";
-import { CheckoutPage } from "@/pages/CheckoutPage";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
-import { OrderDetailPage } from "@/pages/OrderDetailPage";
-import { OrdersPage } from "@/pages/OrdersPage";
-import { OrderSuccessPage } from "@/pages/OrderSuccessPage";
-import { PlaygroundPage } from "@/pages/PlaygroundPage";
-import { ProductDetailPage } from "@/pages/ProductDetailPage";
 import { ProductsPage } from "@/pages/ProductsPage";
-import { SignInPage } from "@/pages/SignInPage";
-import { SignUpPage } from "@/pages/SignUpPage";
 
 import { ProtectedAdminRoute } from "./ProtectedAdminRoute";
 import { ProtectedUserRoute } from "./ProtectedUserRoute";
+
+// Cada ruta se descarga al visitarla (RNF-07).
+const AdminOrderList = lazy(() => import("@/components/admin/AdminOrderList").then((m) => ({ default: m.AdminOrderList })));
+const AdminProductForm = lazy(() => import("@/components/admin/AdminProductForm").then((m) => ({ default: m.AdminProductForm })));
+const AdminProductList = lazy(() => import("@/components/admin/AdminProductList").then((m) => ({ default: m.AdminProductList })));
+const CartPage = lazy(() => import("@/pages/CartPage").then((m) => ({ default: m.CartPage })));
+const CheckoutPage = lazy(() => import("@/pages/CheckoutPage").then((m) => ({ default: m.CheckoutPage })));
+const OrderDetailPage = lazy(() => import("@/pages/OrderDetailPage").then((m) => ({ default: m.OrderDetailPage })));
+const OrdersPage = lazy(() => import("@/pages/OrdersPage").then((m) => ({ default: m.OrdersPage })));
+const OrderSuccessPage = lazy(() => import("@/pages/OrderSuccessPage").then((m) => ({ default: m.OrderSuccessPage })));
+const ProductDetailPage = lazy(() => import("@/pages/ProductDetailPage").then((m) => ({ default: m.ProductDetailPage })));
+const SignInPage = lazy(() => import("@/pages/SignInPage").then((m) => ({ default: m.SignInPage })));
+const SignUpPage = lazy(() => import("@/pages/SignUpPage").then((m) => ({ default: m.SignUpPage })));
+
+// El playground solo existe en desarrollo: en producción no se genera su archivo.
+const PlaygroundPage = import.meta.env.DEV
+    ? lazy(() => import("@/pages/PlaygroundPage").then((m) => ({ default: m.PlaygroundPage })))
+    : null;
 
 export function AppRoutes() {
     return (
@@ -48,10 +55,7 @@ export function AppRoutes() {
                     <Route path="orders" element={<OrdersPage />} />
                     <Route path="orders/:orderId" element={<OrderDetailPage />} />
                 </Route>
-                {/* El playground solo existe en desarrollo. */}
-                {import.meta.env.DEV && (
-                    <Route path="playground" element={<PlaygroundPage />} />
-                )}
+                {PlaygroundPage && <Route path="playground" element={<PlaygroundPage />} />}
                 <Route path="*" element={<NotFoundPage />} />
             </Route>
         </Routes>
