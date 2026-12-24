@@ -1,5 +1,6 @@
 import {
     collection,
+    deleteDoc,
     doc,
     endAt,
     getDoc,
@@ -76,6 +77,10 @@ export async function listProducts(params: ListProductsParams = {}): Promise<Lis
         lastDoc: pageDocs.at(-1) ?? null,
         hasNextPage: snapshot.docs.length > pageSize,
     };
+}
+
+export async function deleteProduct(productId: string): Promise<void> {
+    await deleteDoc(doc(db, "products", productId));
 }
 
 /** Devuelve null si no existe un producto con ese id. */
