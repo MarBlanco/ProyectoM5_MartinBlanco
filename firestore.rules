@@ -59,7 +59,14 @@ service cloud.firestore {
         && request.resource.data.total is number
         && request.resource.data.createdAt == request.time
         && request.resource.data.keys().hasOnly(['userId', 'items', 'total', 'status', 'createdAt', 'updatedAt']);
-      // El cambio de estado del admin se agrega con T20.
+      // Solo el admin, solo el estado y solo las transiciones de order.transitions.ts.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && ((resource.data.status == 'pending'
+              && request.resource.data.status in ['processing', 'cancelled'])
+          || (resource.data.status == 'processing'
+              && request.resource.data.status in ['completed', 'cancelled']));
     }
 
     // Lo no declarado queda denegado.

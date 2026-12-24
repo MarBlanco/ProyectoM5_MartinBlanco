@@ -3,16 +3,24 @@ import {
     doc,
     getDoc,
     getDocs,
+    onSnapshot,
     orderBy,
     query,
     runTransaction,
     serverTimestamp,
+    updateDoc,
     where,
     type FirestoreDataConverter,
 } from "firebase/firestore";
 
 import { db } from "@/config/firebase";
-import type { CreateOrderData, Order, OrderFirestore, OrderItem } from "@/types/order.types";
+import type {
+    CreateOrderData,
+    Order,
+    OrderFirestore,
+    OrderItem,
+    OrderStatus,
+} from "@/types/order.types";
 
 /** Algún producto no tiene stock suficiente o ya no existe. */
 export class StockError extends Error {
@@ -104,4 +112,25 @@ export async function getOrdersByUser(userId: string): Promise<Order[]> {
     );
 
     return snapshot.docs.map((document) => document.data());
+}
+
+/** Escucha en vivo todas las órdenes (o las de un estado). Devuelve cómo cortar. */
+export function watchOrdersAdmin(
+    { status }: { status?: OrderStatus },
+    onChange: (orders: Order[]) => void,
+    onError: (error: Error) => void
+): () => void {
+    return onSnapshot(
+        query(
+            collection(db, "orders").withConverter(orderConverter),
+            ...(status ? [where("status", "==", status)] : []),
+            orderBy("createdAt", "desc")
+        ),
+        (snapshot) => onChange(snapshot.docs.map((document) => document.data())),
+        onError
+    );
+}
+
+export async function updateOrderStatusAdmin(orderId: string, status: OrderStatus): Promise<void> {
+    await updateDoc(doc(db, "orders", orderId), { status, updatedAt: serverTimestamp() });
 }

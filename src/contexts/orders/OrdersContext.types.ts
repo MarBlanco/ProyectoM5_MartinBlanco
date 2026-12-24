@@ -1,10 +1,11 @@
 import type { CartItem } from "@/types/cartItem.types";
-import type { Order } from "@/types/order.types";
+import type { Order, OrderStatus } from "@/types/order.types";
 
 export interface OrdersContextType {
     // null: todavía no se cargaron.
     userOrders: Order[] | null;
     currentOrder: Order | null;
+    adminOrders: Order[] | null;
     // Id de la última orden pedida y ya respondida.
     loadedOrderId: string | null;
     isLoading: boolean;
@@ -17,4 +18,7 @@ export interface OrdersContextType {
     clearCurrentOrder: () => void;
     clearOrders: () => void;
     clearError: () => void;
+    /** Devuelve cómo dejar de escuchar. */
+    watchAdminOrders: (status?: OrderStatus) => () => void;
+    updateOrderStatus: (orderId: string, status: OrderStatus) => Promise<boolean>;
 }

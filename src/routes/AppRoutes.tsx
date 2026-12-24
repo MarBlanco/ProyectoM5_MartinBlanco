@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { AdminOrderList } from "@/components/admin/AdminOrderList";
 import { AdminProductForm } from "@/components/admin/AdminProductForm";
 import { AdminProductList } from "@/components/admin/AdminProductList";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -11,7 +12,6 @@ import { NotFoundPage } from "@/pages/NotFoundPage";
 import { OrderDetailPage } from "@/pages/OrderDetailPage";
 import { OrdersPage } from "@/pages/OrdersPage";
 import { OrderSuccessPage } from "@/pages/OrderSuccessPage";
-import { PendingPage } from "@/pages/PendingPage";
 import { PlaygroundPage } from "@/pages/PlaygroundPage";
 import { ProductDetailPage } from "@/pages/ProductDetailPage";
 import { ProductsPage } from "@/pages/ProductsPage";
@@ -31,7 +31,7 @@ export function AppRoutes() {
                     <Route path="products" element={<AdminProductList />} />
                     <Route path="products/new" element={<AdminProductForm />} />
                     <Route path="products/:id/edit" element={<AdminProductForm />} />
-                    <Route path="orders" element={<PendingPage title="Órdenes" />} />
+                    <Route path="orders" element={<AdminOrderList />} />
                 </Route>
             </Route>
 

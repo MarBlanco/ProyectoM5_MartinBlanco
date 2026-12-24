@@ -24,6 +24,7 @@ vi.mock("@/pages/OrdersPage", () => ({ OrdersPage: () => <h1>Órdenes</h1> }));
 vi.mock("@/pages/OrderDetailPage", () => ({ OrderDetailPage: () => <h1>Orden</h1> }));
 vi.mock("@/components/admin/AdminProductList", () => ({ AdminProductList: () => <h1>Tabla</h1> }));
 vi.mock("@/components/admin/AdminProductForm", () => ({ AdminProductForm: () => <h1>Formulario</h1> }));
+vi.mock("@/components/admin/AdminOrderList", () => ({ AdminOrderList: () => <h1>Pedidos</h1> }));
 vi.mock("@/contexts/auth/useAuth", () => ({ useAuth: vi.fn() }));
 vi.mock("@/pages/SignInPage", () => ({
     SignInPage: () => <h1>Pantalla de ingreso</h1>,

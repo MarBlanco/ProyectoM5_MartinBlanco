@@ -6,9 +6,11 @@ import {
     getOrdersByUser,
     newOrderId,
     StockError,
+    updateOrderStatusAdmin,
+    watchOrdersAdmin,
 } from "@/services/orders.service";
 import type { CartItem } from "@/types/cartItem.types";
-import type { Order, OrderItem } from "@/types/order.types";
+import type { Order, OrderItem, OrderStatus } from "@/types/order.types";
 import { useAuth } from "../auth/useAuth";
 import { OrdersContext } from "./OrdersContext";
 
@@ -17,6 +19,7 @@ interface State {
     userId: string | null;
     userOrders: Order[] | null;
     currentOrder: Order | null;
+    adminOrders: Order[] | null;
     loadedOrderId: string | null;
     error: string | null;
 }
@@ -25,6 +28,7 @@ const initialState: State = {
     userId: null,
     userOrders: null,
     currentOrder: null,
+    adminOrders: null,
     loadedOrderId: null,
     error: null,
 };
@@ -144,12 +148,40 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     const clearOrders = useCallback(() => setState(initialState), []);
     const clearError = useCallback(() => update({ error: null }), [update]);
 
+    const watchAdminOrders = useCallback(
+        (status?: OrderStatus) => {
+            update({ adminOrders: null, error: null });
+
+            return watchOrdersAdmin(
+                { status },
+                (adminOrders) => update({ adminOrders, error: null }),
+                (error) => {
+                    console.error("Error al escuchar las órdenes:", error);
+                    update({ adminOrders: [], error: "No se pudieron cargar las órdenes." });
+                }
+            );
+        },
+        [update]
+    );
+
+    // La lista no se toca acá: la escucha trae el cambio.
+    const updateOrderStatus = useCallback(async (orderId: string, status: OrderStatus) => {
+        try {
+            await updateOrderStatusAdmin(orderId, status);
+            return true;
+        } catch (error) {
+            console.error("Error al cambiar el estado:", error);
+            return false;
+        }
+    }, []);
+
     const value = useMemo(() => {
         const mine = state.userId === userId ? state : initialState;
 
         return {
             userOrders: mine.userOrders,
             currentOrder: mine.currentOrder,
+            adminOrders: mine.adminOrders,
             loadedOrderId: mine.loadedOrderId,
             isLoading,
             isSubmitting,
@@ -160,8 +192,10 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
             clearCurrentOrder,
             clearOrders,
             clearError,
+            watchAdminOrders,
+            updateOrderStatus,
         };
-    }, [state, userId, isLoading, isSubmitting, loadUserOrders, loadOrder, createOrder, clearCurrentOrder, clearOrders, clearError]);
+    }, [state, userId, isLoading, isSubmitting, loadUserOrders, loadOrder, createOrder, clearCurrentOrder, clearOrders, clearError, watchAdminOrders, updateOrderStatus]);
 
     return <OrdersContext.Provider value={value}>{children}</OrdersContext.Provider>;
 }
