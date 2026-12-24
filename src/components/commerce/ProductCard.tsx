@@ -43,6 +43,14 @@ export function ProductCard(props: ProductCardProps) {
                 layout === "grid" ? "flex-col items-start" : "w-full flex-col md:flex-row md:items-center md:gap-4"
             }`}
         >
+            {product.imageUrl && (
+                <img
+                    src={product.imageUrl}
+                    alt=""
+                    loading="lazy"
+                    className={`aspect-square rounded object-cover ${layout === "grid" ? "w-full" : "w-full md:w-32"}`}
+                />
+            )}
             <h3 className="font-semibold">
                 <Link to={`/products/${product.id}`} className="underline">
                     {product.name}

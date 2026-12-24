@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 
 import { Button } from "./Button";
 
@@ -11,12 +11,31 @@ interface ModalProps {
 
 export function Modal({ isOpen, onClose, title, children }: ModalProps) {
     const titleId = useId();
+    const panelRef = useRef<HTMLDivElement>(null);
+
+    // El foco entra al abrir y vuelve a donde estaba al cerrar.
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const previous = document.activeElement as HTMLElement | null;
+        panelRef.current?.focus();
+
+        return () => previous?.focus();
+    }, [isOpen]);
 
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-10 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+        <div
+            className="fixed inset-0 z-10 flex items-center justify-center bg-black/50 p-4"
+            onClick={onClose}
+            onKeyDown={({ key: pressed }) => {
+                if (pressed === "Escape") onClose();
+            }}
+        >
             <div
+                ref={panelRef}
+                tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={title ? titleId : undefined}

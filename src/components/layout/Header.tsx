@@ -4,6 +4,10 @@ import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/contexts/auth/useAuth";
 import { useCart } from "@/contexts/cart/useCart";
 
+// La sección actual se marca en el menú.
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `py-1 hover:underline ${isActive ? "font-semibold underline" : ""}`;
+
 export function Header() {
     const { user, loading, signout } = useAuth();
     const { totalItems } = useCart();
@@ -15,12 +19,12 @@ export function Header() {
             </Link>
 
             <nav aria-label="Principal" className="flex flex-wrap items-center gap-4">
-                <NavLink to="/products">Productos</NavLink>
-                <NavLink to="/cart">Carrito ({totalItems})</NavLink>
-                {import.meta.env.DEV && <NavLink to="/playground">Playground</NavLink>}
+                <NavLink to="/products" className={linkClass}>Productos</NavLink>
+                <NavLink to="/cart" className={linkClass}>Carrito ({totalItems})</NavLink>
+                {import.meta.env.DEV && <NavLink to="/playground" className={linkClass}>Playground</NavLink>}
                 {/* Ocultar enlaces no es seguridad: eso lo hacen las reglas. */}
-                {user && <NavLink to="/orders">Mis órdenes</NavLink>}
-                {user?.role === "admin" && <NavLink to="/admin">Panel</NavLink>}
+                {user && <NavLink to="/orders" className={linkClass}>Mis órdenes</NavLink>}
+                {user?.role === "admin" && <NavLink to="/admin" className={linkClass}>Panel</NavLink>}
                 {!loading &&
                     (user ? (
                         <>
@@ -30,7 +34,7 @@ export function Header() {
                             </Button>
                         </>
                     ) : (
-                        <NavLink to="/signin">Ingresar</NavLink>
+                        <NavLink to="/signin" className={linkClass}>Ingresar</NavLink>
                     ))}
             </nav>
         </header>

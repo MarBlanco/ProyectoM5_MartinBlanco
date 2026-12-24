@@ -21,31 +21,37 @@ export function ProductToolbar() {
 
     return (
         <section aria-label="Filtros del catálogo" className="flex flex-wrap items-center gap-3">
-            <label htmlFor="product-search">Buscar productos</label>
-            <input
-                id="product-search"
-                type="search"
-                placeholder="Escribí al menos 2 caracteres..."
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-            />
+            <div className="flex w-full flex-col gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2">
+                <label htmlFor="product-search">Buscar productos</label>
+                <input
+                    id="product-search"
+                    type="search"
+                    placeholder="Escribí al menos 2 caracteres..."
+                    value={searchText}
+                    onChange={(event) => setSearchText(event.target.value)}
+                />
+            </div>
 
-            <label htmlFor="category-filter">Filtrar por categoría</label>
-            <select id="category-filter" value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
-                <option value="">Todas las categorías</option>
-                {Object.entries(categories).map(([value, label]) => (
-                    <option key={value} value={value}>
-                        {label}
-                    </option>
-                ))}
-            </select>
+            <div className="flex w-full flex-col gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2">
+                <label htmlFor="category-filter">Filtrar por categoría</label>
+                <select id="category-filter" value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
+                    <option value="">Todas las categorías</option>
+                    {Object.entries(categories).map(([value, label]) => (
+                        <option key={value} value={value}>
+                            {label}
+                        </option>
+                    ))}
+                </select>
+            </div>
 
-            <label htmlFor="page-size">Por página</label>
-            <select id="page-size" value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}>
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={50}>50</option>
-            </select>
+            <div className="flex w-full flex-col gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2">
+                <label htmlFor="page-size">Por página</label>
+                <select id="page-size" value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}>
+                    <option value={10}>10</option>
+                    <option value={20}>20</option>
+                    <option value={50}>50</option>
+                </select>
+            </div>
 
             <Button color="info" size="sm" onClick={resetFilters}>
                 Limpiar filtros
