@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -8,8 +8,10 @@ import { TextField } from "@/components/ui/TextField";
 import { Title } from "@/components/ui/Title";
 import { useProducts } from "@/contexts/products/useProducts";
 import { createProduct, getProductById, updateProduct } from "@/services/products.service";
+import { uploadImage } from "@/services/upload.service";
 import type { CategoryId, Product } from "@/types/product.types";
 import { categories } from "@/utils/categories";
+import { validateImage } from "@/utils/validateImage";
 import { validateProduct, type ProductFormValues } from "@/utils/validateProduct";
 
 const back = (
@@ -62,6 +64,30 @@ function ProductFields({ product }: { product?: Product }) {
     const [submitted, setSubmitted] = useState(false);
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
+    const [file, setFile] = useState<File | null>(null);
+    const [preview, setPreview] = useState<string | null>(null);
+    const [fileError, setFileError] = useState<string | null>(null);
+
+    // Libera la vista previa al cambiarla o al salir del formulario.
+    useEffect(
+        () => () => {
+            if (preview) URL.revokeObjectURL(preview);
+        },
+        [preview]
+    );
+
+    const pickImage = (event: ChangeEvent<HTMLInputElement>) => {
+        const picked = event.target.files?.[0] ?? null;
+        const invalid = picked && validateImage(picked);
+        const accepted = invalid ? null : picked;
+
+        setFileError(invalid);
+        setFile(accepted);
+        setPreview(accepted && URL.createObjectURL(accepted));
+        if (invalid) event.target.value = "";
+    };
+
+    const shownImage = preview ?? product?.imageUrl;
 
     // Después del primer intento, los errores se actualizan mientras se escribe.
     const errors = submitted ? validateProduct(values) : {};
@@ -78,6 +104,20 @@ function ProductFields({ product }: { product?: Product }) {
 
         setSaving(true);
 
+        // Sin imagen nueva se conserva la anterior.
+        let imageUrl = product?.imageUrl ?? "";
+
+        if (file) {
+            try {
+                imageUrl = await uploadImage(file);
+            } catch (error) {
+                console.error("Error al subir la imagen:", error);
+                setSaveError("No se pudo subir la imagen. El producto no se guardó.");
+                setSaving(false);
+                return;
+            }
+        }
+
         try {
             const data = {
                 name: values.name.trim(),
@@ -85,8 +125,7 @@ function ProductFields({ product }: { product?: Product }) {
                 price: Number(values.price),
                 stock: Number(values.stock),
                 categoryId: values.categoryId as CategoryId,
-                // Sin imagen nueva se conserva la anterior.
-                imageUrl: product?.imageUrl ?? "",
+                imageUrl,
             };
 
             if (product) await updateProduct(product.id, data);
@@ -134,6 +173,24 @@ function ProductFields({ product }: { product?: Product }) {
                     </select>
                 </div>
                 {error("categoryId")}
+
+                <div className="flex flex-col gap-1">
+                    <label htmlFor="product-image">Imagen</label>
+                    <input
+                        id="product-image"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={pickImage}
+                    />
+                    {shownImage && (
+                        <img src={shownImage} alt="Vista previa" className="h-32 w-32 object-cover" />
+                    )}
+                </div>
+                {fileError && (
+                    <p role="alert" className="text-red-600">
+                        {fileError}
+                    </p>
+                )}
 
                 {saveError && <p role="alert">{saveError}</p>}
 

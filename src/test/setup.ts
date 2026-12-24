@@ -1,5 +1,14 @@
-import { afterEach } from "vitest";
+import { afterAll, afterEach, beforeAll } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
-// Cada test empieza sin carrito guardado.
-afterEach(() => localStorage.clear());
+import { server } from "./server";
+
+beforeAll(() => server.listen());
+
+// Cada test empieza sin carrito guardado y sin respuestas HTTP de otro test.
+afterEach(() => {
+    server.resetHandlers();
+    if (typeof localStorage !== "undefined") localStorage.clear();
+});
+
+afterAll(() => server.close());

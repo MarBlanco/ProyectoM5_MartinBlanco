@@ -33,7 +33,7 @@ Para cargar productos de ejemplo: `npm run seed`, con la variable `GOOGLE_APPLIC
 
 ## Variables de entorno
 
-Los nombres están en [.env.example](.env.example). Las `VITE_*` llegan al navegador; las de AWS y la cuenta de servicio solo se cargan en Vercel.
+Los nombres están en [.env.example](.env.example). Las `VITE_*` llegan al navegador; las de AWS y la cuenta de servicio solo se cargan en Vercel. Pasos de S3 e IAM en [docs/aws-setup.md](docs/aws-setup.md). Para probar la subida en local se usa `npx vercel dev`.
 
 ## Arquitectura
 

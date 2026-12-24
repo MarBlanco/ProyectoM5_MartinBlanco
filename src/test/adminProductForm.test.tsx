@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AdminProductForm } from "@/components/admin/AdminProductForm";
 import { ProductsProvider } from "@/contexts/products/ProductsProvider";
 import { createProduct, getProductById, listProducts, updateProduct } from "@/services/products.service";
+import { uploadImage } from "@/services/upload.service";
 
 import { makeProduct } from "./fixtures";
 import { renderWithProviders } from "./renderWithProviders";
@@ -16,7 +17,10 @@ vi.mock("@/services/products.service", () => ({
     updateProduct: vi.fn(),
 }));
 
+vi.mock("@/services/upload.service", () => ({ uploadImage: vi.fn() }));
+
 const create = vi.mocked(createProduct);
+const upload = vi.mocked(uploadImage);
 const update = vi.mocked(updateProduct);
 
 async function renderForm(route: string) {
@@ -47,7 +51,14 @@ function fill() {
     type("Categoría", "deportes");
 }
 
+const pick = (file: File) => fireEvent.change(screen.getByLabelText("Imagen"), { target: { files: [file] } });
+const photo = new File(["x"], "foto.png", { type: "image/png" });
+
 beforeEach(() => {
+    // jsdom no implementa las URLs de vista previa.
+    URL.createObjectURL = vi.fn(() => "blob:vista");
+    URL.revokeObjectURL = vi.fn();
+    upload.mockReset().mockResolvedValue("https://bucket/nueva.png");
     vi.mocked(listProducts).mockResolvedValue({ items: [], lastDoc: null, hasNextPage: false });
     vi.mocked(getProductById).mockResolvedValue(makeProduct(1, { imageUrl: "foto.png" }));
     create.mockReset().mockResolvedValue("p9");
@@ -98,5 +109,37 @@ describe("formulario de producto", () => {
 
         expect(screen.getByRole("alert")).toHaveTextContent("Revisá tus permisos");
         expect(screen.getByLabelText("Nombre")).toHaveValue("Pelota");
+    });
+
+    it("sube la imagen elegida y guarda su URL", async () => {
+        await renderForm("/admin/products/new");
+        fill();
+        pick(photo);
+        expect(screen.getByAltText("Vista previa")).toHaveAttribute("src", "blob:vista");
+        await save();
+
+        expect(upload).toHaveBeenCalledWith(photo);
+        expect(create).toHaveBeenCalledWith(expect.objectContaining({ imageUrl: "https://bucket/nueva.png" }));
+    });
+
+    it("AC-45: si falla la subida avisa y no guarda", async () => {
+        upload.mockRejectedValue(new Error("S3"));
+        await renderForm("/admin/products/new");
+        fill();
+        pick(photo);
+        await save();
+
+        expect(screen.getByRole("alert")).toHaveTextContent("No se pudo subir la imagen");
+        expect(create).not.toHaveBeenCalled();
+    });
+
+    it("rechaza un archivo que no es imagen permitida", async () => {
+        await renderForm("/admin/products/new");
+        fill();
+        pick(new File(["x"], "doc.pdf", { type: "application/pdf" }));
+
+        expect(screen.getByRole("alert")).toHaveTextContent("JPG, PNG o WebP");
+        await save();
+        expect(upload).not.toHaveBeenCalled();
     });
 });
