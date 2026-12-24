@@ -49,7 +49,7 @@ Orden de providers: `BrowserRouter > Auth > Products > Cart > Orders`. Al cerrar
 | `/cart`, `/checkout`, `/checkout/success/:orderId`, `/orders`, `/orders/:orderId` | `ProtectedUserRoute` |
 | `/admin/products`, `/admin/products/new`, `/admin/products/:id/edit`, `/admin/orders` | `ProtectedAdminRoute` con `AdminLayout`; `/admin` redirige a `products` |
 
-Los guards miran `loading`, después `user`, después `role`. `/playground` se conserva solo en desarrollo.
+Las páginas se cargan bajo demanda (`lazy` + `Suspense` en los layouts). Los guards miran `loading`, después `user`, después `role`. `/playground` se conserva solo en desarrollo.
 
 ## Modelo de datos
 

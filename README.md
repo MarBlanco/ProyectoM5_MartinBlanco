@@ -2,11 +2,20 @@
 
 E-commerce del Proyecto Integrador M5 Frontend (Henry). Un cliente del sector retail necesita vender online: los clientes navegan y compran; los administradores gestionan el catálogo y las órdenes.
 
-**Estado:** en desarrollo. Hoy funcionan el catálogo (filtro, búsqueda y paginado), el detalle, el ingreso con roles, el carrito, el checkout y el historial de órdenes. El avance está en [docs/sprints.md](docs/sprints.md).
+**Estado:** funciones completas en local. Falta el deploy y probar la subida de imágenes contra un bucket real. El avance está en [docs/sprints.md](docs/sprints.md).
+
+## Funcionalidades
+
+- Ingreso con email o Google, con roles `customer` y `admin`.
+- Catálogo con filtro por categoría, búsqueda, paginado y detalle.
+- Carrito persistente (en el navegador y en la nube).
+- Checkout con pago simulado: la orden y el descuento de stock van en una transacción.
+- Historial y detalle de órdenes.
+- Panel admin: alta, edición y borrado de productos con imagen, y órdenes en vivo con cambio de estado.
 
 ## Stack
 
-React 19, TypeScript, Vite, React Router, Tailwind CSS, Context API + `useReducer`, Firebase (Auth y Firestore), Vitest y React Testing Library. Previstos: AWS S3, Vercel Functions.
+React 19, TypeScript, Vite, React Router, Tailwind CSS, Context API + `useReducer`, Firebase (Auth y Firestore), AWS S3, Vercel Functions, Vitest, React Testing Library y MSW.
 
 La consigna menciona React 18. Se usa React 19 por ser la versión estable actual y la usada en clase (ver [ADR-001](docs/decisions/decisions.md)).
 
@@ -37,7 +46,35 @@ Los nombres están en [.env.example](.env.example). Las `VITE_*` llegan al naveg
 
 ## Arquitectura
 
-La UI no llama a Firebase directamente: pasa por contextos y servicios. Detalle en [docs/architecture.md](docs/architecture.md) y decisiones en [docs/decisions/decisions.md](docs/decisions/decisions.md).
+La UI no llama a Firebase directamente: pasa por contextos y servicios.
+
+```mermaid
+flowchart LR
+    UI[pages y components] --> CTX[contexts]
+    CTX --> SRV[services]
+    UI --> SRV
+    SRV --> AUTH[Firebase Auth]
+    SRV --> DB[Firestore]
+    SRV --> FN[/api/presign/]
+    SRV --> S3[(AWS S3)]
+```
+
+### Subida de imágenes
+
+```mermaid
+sequenceDiagram
+    participant A as Admin (navegador)
+    participant F as /api/presign
+    participant S as S3
+    participant D as Firestore
+    A->>F: nombre, tipo, tamaño e ID token
+    F->>F: verifica sesión, rol, tipo y tamaño
+    F-->>A: URL firmada (10 minutos)
+    A->>S: PUT del archivo
+    A->>D: guarda el producto con imageUrl
+```
+
+Detalle en [docs/architecture.md](docs/architecture.md) y decisiones en [docs/decisions/decisions.md](docs/decisions/decisions.md).
 
 ## Convenciones
 
@@ -55,12 +92,28 @@ Las de las clases del módulo:
 
 ## Límites conocidos
 
-El pago es simulado. La orden y el descuento de stock se harán desde el navegador en una transacción: un usuario con sesión podría alterarlos por fuera de la app. En un sistema real, una función del servidor crearía la orden y calcularía precios y stock.
+- El pago es simulado. La orden y el descuento de stock se hacen desde el navegador en una transacción: un usuario con sesión podría alterarlos por fuera de la app. En un sistema real, una función del servidor crearía la orden y calcularía precios y stock.
+- Cancelar una orden no repone el stock.
+- S3 no revisa el contenido del archivo, solo el tipo declarado.
+- Borrar un producto no borra su imagen; si falla el guardado después de subir, queda una imagen huérfana.
+
+## Tests
+
+`npm test` corre sin red: Firebase se mockea y MSW intercepta `/api/presign` y S3. `npm run test:coverage` da cerca de 90 % de líneas y 79 % de ramas.
 
 ## Producción
 
-Pendiente de deploy.
+Pendiente de deploy. Pasos en [docs/production-checklist.md](docs/production-checklist.md).
 
 ## Bitácora de uso de IA
 
-Las entradas se van anotando en [docs/ai-notes.md](docs/ai-notes.md) y la tabla final se completa acá.
+| Momento | Qué se pidió | Qué se decidió |
+|---|---|---|
+| Planificación | Especificaciones del proyecto en sprints y tickets | Trabajar ticket por ticket, con una rama por ticket |
+| Validación técnica | Usar la versión más nueva de React | React 19, aclarado porque la consigna dice 18 |
+| Seguridad | Cómo evitar que se altere el stock por fuera de la app | Transacción en el front y límite documentado |
+| Debugging | El filtro por categoría fallaba en el navegador | Versionar el índice compuesto que faltaba |
+| Code review | Alinear el proyecto a las clases | Seguir la estructura y los contratos del profesor |
+| Testing | Probar el recorrido de compra | Mockear solo lo que sale a la red |
+
+El detalle y lo aprendido en cada caso están en [docs/ai-notes.md](docs/ai-notes.md).
