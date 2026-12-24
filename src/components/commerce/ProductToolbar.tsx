@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/Button";
 import { useProducts } from "@/contexts/products/useProducts";
+import { categories } from "@/utils/categories";
 
 // Solo captura eventos: la lógica vive en el provider.
 export function ProductToolbar() {
@@ -32,9 +33,11 @@ export function ProductToolbar() {
             <label htmlFor="category-filter">Filtrar por categoría</label>
             <select id="category-filter" value={categoryId} onChange={(event) => setCategoryId(event.target.value)}>
                 <option value="">Todas las categorías</option>
-                <option value="deportes">Deportes</option>
-                <option value="accesorios">Accesorios</option>
-                <option value="tecnologia">Tecnología</option>
+                {Object.entries(categories).map(([value, label]) => (
+                    <option key={value} value={value}>
+                        {label}
+                    </option>
+                ))}
             </select>
 
             <label htmlFor="page-size">Por página</label>

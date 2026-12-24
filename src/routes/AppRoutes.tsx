@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { AdminProductForm } from "@/components/admin/AdminProductForm";
 import { AdminProductList } from "@/components/admin/AdminProductList";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CartPage } from "@/pages/CartPage";
@@ -28,6 +29,8 @@ export function AppRoutes() {
                 <Route path="admin" element={<AdminLayout />}>
                     <Route index element={<Navigate to="products" replace />} />
                     <Route path="products" element={<AdminProductList />} />
+                    <Route path="products/new" element={<AdminProductForm />} />
+                    <Route path="products/:id/edit" element={<AdminProductForm />} />
                     <Route path="orders" element={<PendingPage title="Órdenes" />} />
                 </Route>
             </Route>

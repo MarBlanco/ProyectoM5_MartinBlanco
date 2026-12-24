@@ -1,4 +1,5 @@
 import {
+    addDoc,
     collection,
     deleteDoc,
     doc,
@@ -8,8 +9,10 @@ import {
     limit,
     orderBy,
     query,
+    serverTimestamp,
     startAfter,
     startAt,
+    updateDoc,
     where,
     type DocumentSnapshot,
     type QueryConstraint,
@@ -17,6 +20,7 @@ import {
 
 import { db } from "@/config/firebase";
 import type { Product } from "@/types/product.types";
+import { categories } from "@/utils/categories";
 
 export type ListProductsParams = {
     categoryId?: string | null;
@@ -77,6 +81,33 @@ export async function listProducts(params: ListProductsParams = {}): Promise<Lis
         lastDoc: pageDocs.at(-1) ?? null,
         hasNextPage: snapshot.docs.length > pageSize,
     };
+}
+
+export type ProductData = Pick<
+    Product,
+    "name" | "description" | "price" | "stock" | "categoryId" | "imageUrl"
+>;
+
+// Campos derivados: nameLower para buscar y category para mostrar.
+const toDocument = (data: ProductData) => ({
+    ...data,
+    nameLower: data.name.toLowerCase(),
+    category: categories[data.categoryId],
+    updatedAt: serverTimestamp(),
+});
+
+export async function createProduct(data: ProductData): Promise<string> {
+    const reference = await addDoc(collection(db, "products"), {
+        ...toDocument(data),
+        rating: 0,
+        createdAt: serverTimestamp(),
+    });
+
+    return reference.id;
+}
+
+export async function updateProduct(productId: string, data: ProductData): Promise<void> {
+    await updateDoc(doc(db, "products", productId), toDocument(data));
 }
 
 export async function deleteProduct(productId: string): Promise<void> {
