@@ -1,5 +1,6 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 
+import { AdminLayout } from "@/components/admin/AdminLayout";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CartPage } from "@/pages/CartPage";
 import { CheckoutPage } from "@/pages/CheckoutPage";
@@ -21,6 +22,15 @@ import { ProtectedUserRoute } from "./ProtectedUserRoute";
 export function AppRoutes() {
     return (
         <Routes>
+            {/* El panel tiene su propio layout, fuera del de la tienda. */}
+            <Route element={<ProtectedAdminRoute />}>
+                <Route path="admin" element={<AdminLayout />}>
+                    <Route index element={<Navigate to="products" replace />} />
+                    <Route path="products" element={<PendingPage title="Productos" />} />
+                    <Route path="orders" element={<PendingPage title="Órdenes" />} />
+                </Route>
+            </Route>
+
             <Route element={<MainLayout />}>
                 <Route index element={<HomePage />} />
                 <Route path="products" element={<ProductsPage />} />
@@ -33,9 +43,6 @@ export function AppRoutes() {
                     <Route path="checkout/success/:orderId" element={<OrderSuccessPage />} />
                     <Route path="orders" element={<OrdersPage />} />
                     <Route path="orders/:orderId" element={<OrderDetailPage />} />
-                </Route>
-                <Route element={<ProtectedAdminRoute />}>
-                    <Route path="admin" element={<PendingPage title="Panel de administración" />} />
                 </Route>
                 {/* El playground solo existe en desarrollo. */}
                 {import.meta.env.DEV && (

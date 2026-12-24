@@ -88,7 +88,8 @@ describe("rutas protegidas", () => {
         session("admin");
         renderAt("/admin");
 
-        expect(heading("Panel de administración")).toBeInTheDocument();
+        expect(screen.getByRole("navigation", { name: "Administración" })).toBeInTheDocument();
+        expect(screen.queryByRole("navigation", { name: "Principal" })).not.toBeInTheDocument();
     });
 
     it("AC-9: mientras carga el rol no redirige", () => {
