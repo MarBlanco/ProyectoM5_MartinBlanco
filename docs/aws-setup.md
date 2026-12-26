@@ -61,7 +61,7 @@ Crear un usuario sin acceso a la consola, con esta política, y generar una acce
 | `S3_BUCKET` | Nombre del bucket |
 | `FIREBASE_SERVICE_ACCOUNT` | JSON de la cuenta de servicio de Firebase, en una sola línea |
 
-A verificar en el deploy (T23): Vercel define `AWS_REGION` en sus funciones, así que conviene confirmar que la URL firmada use la región del bucket.
+Vercel define `AWS_REGION` en sus funciones según dónde corren y no deja cargarla a mano. Por eso el bucket está en `us-east-2` y `vercel.json` ejecuta las funciones en `cle1`, que es esa misma región. En local, `AWS_REGION=us-east-2` va en `.env.local`.
 
 ## 6. Probar en local
 `npm run dev` no ejecuta la carpeta `api/`. Usar `npx vercel dev` (puerto 3000). En Windows hay que activar el modo de desarrollador.
