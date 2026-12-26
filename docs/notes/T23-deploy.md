@@ -17,3 +17,7 @@ Con rutas bajo demanda un test de rutas miraba la pantalla antes de tiempo: ahor
 ## Preguntas para repasar
 1. ¿Por qué sin `vercel.json` falla recargar `/products`?
 2. ¿Qué gana el usuario con la división por rutas?
+
+## Problema en el primer deploy
+
+`/api/presign` respondía 500 con `ERR_REQUIRE_ESM`. `firebase-admin` 14 trae `jose` 6, que es solo ESM, y la función de Vercel lo carga con `require`. Se volvió a `firebase-admin` 13, que usa `jose` 4. Localmente no se veía: los tests y el build no ejecutan la función en el entorno de Vercel.
