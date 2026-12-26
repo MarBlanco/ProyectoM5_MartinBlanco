@@ -2,7 +2,7 @@
 
 E-commerce del Proyecto Integrador M5 Frontend (Henry). Un cliente del sector retail necesita vender online: los clientes navegan y compran; los administradores gestionan el catálogo y las órdenes.
 
-**Estado:** funciones completas en local. Falta el deploy y probar la subida de imágenes contra un bucket real. El avance está en [docs/sprints.md](docs/sprints.md).
+**Estado:** publicado en https://proyecto-m5-martin-blanco.vercel.app. Falta probar la subida de imágenes contra un bucket real. El avance está en [docs/sprints.md](docs/sprints.md).
 
 ## Funcionalidades
 
@@ -103,7 +103,7 @@ Las de las clases del módulo:
 
 ## Producción
 
-Pendiente de deploy. Pasos en [docs/production-checklist.md](docs/production-checklist.md).
+https://proyecto-m5-martin-blanco.vercel.app, publicado desde `main` con cada push. Verificación en [docs/production-checklist.md](docs/production-checklist.md).
 
 ## Bitácora de uso de IA
 
