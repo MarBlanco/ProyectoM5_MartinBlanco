@@ -38,7 +38,7 @@ Requiere Node 24.
 | `npm run test:watch` | Tests en modo observación |
 | `npm run test:coverage` | Tests con cobertura |
 
-Para cargar productos de ejemplo: `npm run seed`, con la variable `GOOGLE_APPLICATION_CREDENTIALS` apuntando a una clave de cuenta de servicio guardada fuera del repositorio.
+Para cargar productos de ejemplo: `npm run seed`, con la variable `FIREBASE_SERVICE_ACCOUNT` (el JSON completo de la cuenta de servicio) o `GOOGLE_APPLICATION_CREDENTIALS` (ruta a ese JSON, guardado fuera del repositorio).
 
 ## Variables de entorno
 

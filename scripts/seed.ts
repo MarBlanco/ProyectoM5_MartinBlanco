@@ -1,9 +1,22 @@
-import { applicationDefault, deleteApp, initializeApp } from "firebase-admin/app";
+import { applicationDefault, cert, deleteApp, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 
-// La clave de servicio se indica con GOOGLE_APPLICATION_CREDENTIALS (ruta al JSON, fuera del repo).
+// FIREBASE_SERVICE_ACCOUNT tiene el JSON completo de la cuenta de servicio, igual que en Vercel.
+// Sin ella se usa GOOGLE_APPLICATION_CREDENTIALS (ruta a un JSON fuera del repo).
+function loadCredential() {
+  const account = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!account) return applicationDefault();
+
+  try {
+    return cert(JSON.parse(account));
+  } catch {
+    // El error original puede citar parte del valor: no se muestra.
+    throw new Error("FIREBASE_SERVICE_ACCOUNT no es el JSON de una cuenta de servicio");
+  }
+}
+
 const app = initializeApp({
-  credential: applicationDefault(),
+  credential: loadCredential(),
 });
 
 const db = getFirestore(app);
