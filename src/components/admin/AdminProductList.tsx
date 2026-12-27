@@ -53,7 +53,7 @@ export function AdminProductList() {
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
                         <thead>
-                            <tr className="border-b border-gray-300">
+                            <tr className="border-b border-gray-300 dark:border-gray-600">
                                 <th className="py-2 pr-3">Imagen</th>
                                 <th className="py-2 pr-3">Nombre</th>
                                 <th className="py-2 pr-3">Precio</th>

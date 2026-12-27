@@ -1,7 +1,25 @@
 @import "tailwindcss";
 
+/* El modo oscuro lo decide la clase "dark" del <html> (ThemeProvider). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Estilo base mínimo para los controles que todavía no usan clases propias. */
 @layer base {
+    body {
+        background-color: var(--color-gray-50);
+        color: var(--color-gray-900);
+    }
+
+    /* color-scheme hace que los controles nativos también cambien. */
+    .dark {
+        color-scheme: dark;
+    }
+
+    .dark body {
+        background-color: var(--color-gray-900);
+        color: var(--color-gray-100);
+    }
+
     /* Foco visible para navegar con teclado. */
     :focus-visible {
         outline: 2px solid var(--color-blue-600);
@@ -13,5 +31,12 @@
         border: 1px solid var(--color-gray-300);
         border-radius: var(--radius-md);
         padding: 0.375rem 0.75rem;
+        background-color: var(--color-white);
+    }
+
+    .dark input,
+    .dark select {
+        border-color: var(--color-gray-600);
+        background-color: var(--color-gray-800);
     }
 }

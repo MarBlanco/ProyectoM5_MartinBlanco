@@ -9,7 +9,7 @@ export function MainLayout() {
     return (
         <div className="mx-auto flex min-h-svh w-full max-w-6xl flex-col px-4">
             <Header />
-            <div className="flex-1 py-4">
+            <div className="flex-1 py-6">
                 <Suspense fallback={<LoadingState message="Cargando página..." />}>
                     <Outlet />
                 </Suspense>

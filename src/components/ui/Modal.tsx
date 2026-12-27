@@ -39,7 +39,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={title ? titleId : undefined}
-                className="flex w-full max-w-md flex-col gap-4 rounded-lg bg-white p-4"
+                className="flex w-full max-w-md flex-col gap-4 rounded-lg bg-white p-4 dark:bg-gray-800"
                 onClick={(event) => event.stopPropagation()}
             >
                 {title && (

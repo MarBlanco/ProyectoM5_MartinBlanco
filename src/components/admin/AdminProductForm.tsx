@@ -142,7 +142,7 @@ function ProductFields({ product }: { product?: Product }) {
 
     const error = (field: keyof ProductFormValues) =>
         errors[field] && (
-            <p role="alert" className="text-red-600">
+            <p role="alert" className="text-red-600 dark:text-red-400">
                 {errors[field]}
             </p>
         );
@@ -187,7 +187,7 @@ function ProductFields({ product }: { product?: Product }) {
                     )}
                 </div>
                 {fileError && (
-                    <p role="alert" className="text-red-600">
+                    <p role="alert" className="text-red-600 dark:text-red-400">
                         {fileError}
                     </p>
                 )}

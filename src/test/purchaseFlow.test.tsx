@@ -6,6 +6,7 @@ import { CartProvider } from "@/contexts/cart/CartProvider";
 import { FavoritesProvider } from "@/contexts/favorites/FavoritesProvider";
 import { OrdersProvider } from "@/contexts/orders/OrdersProvider";
 import { ProductsProvider } from "@/contexts/products/ProductsProvider";
+import { ThemeProvider } from "@/contexts/theme/ThemeProvider";
 import { AppRoutes } from "@/routes/AppRoutes";
 import { loadCart, saveCart } from "@/services/cart.service";
 import { createOrderFromCart } from "@/services/orders.service";
@@ -46,7 +47,9 @@ describe("flujo de compra", () => {
                     <FavoritesProvider>
                         <CartProvider>
                             <OrdersProvider>
-                                <AppRoutes />
+                                <ThemeProvider>
+                                    <AppRoutes />
+                                </ThemeProvider>
                             </OrdersProvider>
                         </CartProvider>
                     </FavoritesProvider>

@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useAuth } from "@/contexts/auth/useAuth";
+import { ThemeProvider } from "@/contexts/theme/ThemeProvider";
 import { AppRoutes } from "@/routes/AppRoutes";
 import type { Role } from "@/types/auth.types";
 
@@ -54,7 +55,9 @@ beforeEach(() => session());
 async function renderAt(path: string) {
     render(
         <MemoryRouter initialEntries={[path]}>
-            <AppRoutes />
+            <ThemeProvider>
+                <AppRoutes />
+            </ThemeProvider>
         </MemoryRouter>
     );
     // Las páginas se cargan bajo demanda.

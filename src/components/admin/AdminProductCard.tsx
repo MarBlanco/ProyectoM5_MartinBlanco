@@ -13,7 +13,7 @@ interface AdminProductCardProps {
 // Presentacional: una fila de la tabla.
 export function AdminProductCard({ product, isDeleting, onDelete }: AdminProductCardProps) {
     return (
-        <tr className="border-b border-gray-200">
+        <tr className="border-b border-gray-200 dark:border-gray-700">
             <td className="py-2 pr-3">
                 {product.imageUrl && (
                     <img src={product.imageUrl} alt="" className="size-12 rounded object-cover" />

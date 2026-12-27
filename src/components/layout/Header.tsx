@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/contexts/auth/useAuth";
 import { useCart } from "@/contexts/cart/useCart";
 import { useFavorites } from "@/contexts/favorites/useFavorites";
+import { useTheme } from "@/contexts/theme/useTheme";
 
 import { CategoryMenu } from "./CategoryMenu";
 
@@ -15,17 +16,23 @@ export function Header() {
     const { user, loading, signout } = useAuth();
     const { totalItems } = useCart();
     const { items: favoriteItems } = useFavorites();
+    const { theme, toggleTheme } = useTheme();
 
     return (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 py-3">
-            <Link to="/" className="text-lg font-bold">
+        <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 py-4 dark:border-gray-700 dark:bg-gray-900">
+            <Link to="/" className="text-2xl font-extrabold text-blue-700 dark:text-blue-400">
                 Patagonix Shop
             </Link>
 
             <nav aria-label="Principal" className="flex flex-wrap items-center gap-4">
                 <CategoryMenu />
                 <NavLink to="/favorites" className={linkClass}>Favoritos ({favoriteItems.length})</NavLink>
-                <NavLink to="/cart" className={linkClass}>Carrito ({totalItems})</NavLink>
+                <NavLink to="/cart" aria-label={`Carrito (${totalItems})`} className={linkClass}>
+                    Carrito{" "}
+                    <span className="inline-flex min-w-6 justify-center rounded-full bg-blue-600 px-1.5 text-sm font-semibold text-white">
+                        {totalItems}
+                    </span>
+                </NavLink>
                 {import.meta.env.DEV && <NavLink to="/playground" className={linkClass}>Playground</NavLink>}
                 {/* Ocultar enlaces no es seguridad: eso lo hacen las reglas. */}
                 {user && <NavLink to="/orders" className={linkClass}>Mis órdenes</NavLink>}
@@ -41,6 +48,9 @@ export function Header() {
                     ) : (
                         <NavLink to="/signin" className={linkClass}>Ingresar</NavLink>
                     ))}
+                <Button color="info" size="sm" onClick={toggleTheme}>
+                    {theme === "dark" ? "Modo claro" : "Modo oscuro"}
+                </Button>
             </nav>
         </header>
     );

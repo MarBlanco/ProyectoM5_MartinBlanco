@@ -70,6 +70,8 @@ No entra: pago real, envíos, facturación, recuperación de contraseña, gesti�
 
 - AC-55 Al entrar al carrito o a favoritos se vuelven a leer precio y stock; lo que ya no existe se quita.
 
+- AC-56 El header cambia entre modo claro y oscuro (ThemeContext); la elección se guarda y, si no hay, se usa la del sistema.
+
 ### RF-06 Checkout (EF, L8)
 - AC-27 Antes de confirmar se ven ítems, cantidades, precios y total; el pago es simulado.
 - AC-28 Al confirmar se crea una orden `pending` con copia de nombre y precio de cada ítem y fecha del servidor.

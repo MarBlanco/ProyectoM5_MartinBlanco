@@ -45,7 +45,7 @@ export function ProductCard(props: ProductCardProps) {
 
     return (
         <article
-            className={`flex gap-2 rounded-lg border border-gray-200 bg-white p-4 ${
+            className={`relative flex gap-2 rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-lg dark:border-gray-700 dark:bg-gray-800 ${
                 layout === "grid" ? "flex-col items-start" : "w-full flex-col md:flex-row md:items-center md:gap-4"
             }`}
         >
@@ -62,18 +62,31 @@ export function ProductCard(props: ProductCardProps) {
                     {product.name}
                 </Link>
             </h3>
-            {showDescription && <p>{product.description}</p>}
-            {showPrice && <p>Precio: {formatPrice(product.price)}</p>}
-            <p>Stock disponible: {product.stock}</p>
-            <p>Calificación: {product.rating}/5</p>
+            {showDescription && (
+                <p className="line-clamp-2 text-gray-600 dark:text-gray-300">{product.description}</p>
+            )}
+            {showPrice && <p className="text-2xl font-bold">{formatPrice(product.price)}</p>}
+            <p className="text-sm text-gray-500 dark:text-gray-400">Stock disponible: {product.stock}</p>
 
-            <Button disabled={isOutOfStock || inCart >= product.stock} onClick={() => setOpen(true)}>
-                {isOutOfStock ? "Sin stock" : "Agregar al carrito"}
-            </Button>
+            {/* mt-auto alinea los botones de todas las tarjetas de la fila. */}
+            <div className={`flex flex-col gap-2 ${layout === "grid" ? "mt-auto w-full pt-2" : "md:ml-auto"}`}>
+                <Button disabled={isOutOfStock || inCart >= product.stock} onClick={() => setOpen(true)}>
+                    {isOutOfStock ? "Sin stock" : "Agregar al carrito"}
+                </Button>
+            </div>
 
-            <Button color="info" size="sm" onClick={toggleFavorite}>
-                {isFavorite ? "Quitar de favoritos" : "Agregar a favoritos"}
-            </Button>
+            {/* El corazón va en la esquina; el nombre accesible lo da aria-label. */}
+            <button
+                type="button"
+                aria-label={isFavorite ? "Quitar de favoritos" : "Agregar a favoritos"}
+                title={isFavorite ? "Quitar de favoritos" : "Agregar a favoritos"}
+                className={`absolute right-6 top-6 flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/90 text-xl shadow dark:bg-gray-900/90 ${
+                    isFavorite ? "text-red-600" : "text-gray-600 dark:text-gray-300"
+                }`}
+                onClick={toggleFavorite}
+            >
+                <span aria-hidden="true">{isFavorite ? "♥" : "♡"}</span>
+            </button>
 
             <Modal isOpen={open} onClose={() => setOpen(false)} title="Agregar al carrito">
                 <p>¿Agregar {product.name} al carrito?</p>

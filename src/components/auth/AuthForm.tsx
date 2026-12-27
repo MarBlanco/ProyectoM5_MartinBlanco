@@ -53,14 +53,14 @@ export function AuthForm({ title, submitLabel, validate, onSubmit, children, foo
     };
 
     return (
-        <main className="mx-auto flex w-full max-w-sm flex-col gap-4">
+        <main className="mx-auto mt-6 flex w-full max-w-sm flex-col gap-4 rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
             <Title>{title}</Title>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
                 {children}
 
                 {error && (
-                    <p role="alert" className="text-red-600">
+                    <p role="alert" className="text-red-600 dark:text-red-400">
                         {error}
                     </p>
                 )}

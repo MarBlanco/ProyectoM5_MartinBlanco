@@ -8,19 +8,17 @@ export function ProductToolbar() {
         searchText,
         categoryId,
         pageSize,
-        currentPage,
-        hasNextPage,
-        isLoading,
         setSearchText,
         setCategoryId,
         setPageSize,
-        nextPage,
-        previousPage,
         resetFilters,
     } = useProducts();
 
     return (
-        <section aria-label="Filtros del catálogo" className="flex flex-wrap items-center gap-3">
+        <section
+            aria-label="Filtros del catálogo"
+            className="flex flex-wrap items-center gap-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+        >
             <div className="flex w-full flex-col gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2">
                 <label htmlFor="product-search">Buscar productos</label>
                 <input
@@ -56,16 +54,6 @@ export function ProductToolbar() {
             <Button color="info" size="sm" onClick={resetFilters}>
                 Limpiar filtros
             </Button>
-
-            <nav aria-label="Paginación" className="flex items-center gap-2">
-                <Button size="sm" disabled={currentPage === 1 || isLoading} onClick={previousPage}>
-                    Anterior
-                </Button>
-                <span>Página {currentPage}</span>
-                <Button size="sm" disabled={!hasNextPage || isLoading} onClick={nextPage}>
-                    Siguiente
-                </Button>
-            </nav>
         </section>
     );
 }
