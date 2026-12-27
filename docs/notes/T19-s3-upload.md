@@ -16,6 +16,8 @@ Lectura 9. Video 7: flujo de URL firmada (m9), `api/presign.ts` (m30), servicio 
 ## Errores que aparecieron y cómo se resolvieron
 El test de la función corre en entorno node y `setup.ts` usaba `localStorage`: ahora lo limpia solo si existe.
 
+En producción la función firmaba la URL, pero S3 respondía `403 SignatureDoesNotMatch`: el secreto cargado en Vercel no correspondía a la access key. Se creó un par nuevo y se cargaron los dos valores juntos.
+
 ## Límites conocidos
 - S3 no revisa el contenido: se valida el tipo declarado.
 - Si falla el guardado en Firestore después de subir, queda una imagen huérfana.

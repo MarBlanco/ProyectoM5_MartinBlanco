@@ -57,7 +57,7 @@ Crear un usuario sin acceso a la consola, con esta política, y generar una acce
 |---|---|
 | `AWS_ACCESS_KEY_ID` | De la access key del usuario IAM |
 | `AWS_SECRET_ACCESS_KEY` | De la access key del usuario IAM |
-| `AWS_REGION` | Región del bucket, por ejemplo `us-east-1` |
+| `AWS_REGION` | Región del bucket, en este proyecto `us-east-2` |
 | `S3_BUCKET` | Nombre del bucket |
 | `FIREBASE_SERVICE_ACCOUNT` | JSON de la cuenta de servicio de Firebase, en una sola línea |
 

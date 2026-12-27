@@ -1,7 +1,7 @@
 # T23: preparación del deploy
 
 ## Qué se hizo y en qué orden
-`vercel.json`, carga de rutas bajo demanda, librerías en archivos separados, versión de Node y checklist. El deploy queda pendiente.
+`vercel.json`, carga de rutas bajo demanda, librerías en archivos separados, versión de Node y checklist. El deploy se hizo después: la URL está en el README.
 
 ## Cómo lo explica el profe
 Lectura 9. Video 9: `vercel.json`, variables y prueba en ventana privada.
