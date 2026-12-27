@@ -24,8 +24,13 @@ La consigna menciona React 18. Se usa React 19 por ser la versión estable actua
 Requiere Node 24.
 
 1. `npm ci`
-2. Copiar `.env.example` como `.env.local` y completar las variables de Firebase (consola de Firebase, Configuración del proyecto, app web).
-3. `npm run dev`
+2. En la consola de Firebase: crear el proyecto, registrar una app web, activar en Authentication los métodos «Correo y contraseña» y «Google», y crear la base de Firestore.
+3. Copiar `.env.example` como `.env.local` y completar las variables de Firebase (Configuración del proyecto, app web).
+4. Publicar las reglas y los índices: `npx firebase-tools deploy --only firestore --project ID_DEL_PROYECTO`.
+5. `npm run dev`
+6. Para tener un administrador: registrarse en la app y cambiar `role` a `admin` en el documento `users/{uid}` desde la consola.
+
+Para publicar: importar el repositorio en Vercel, cargar las variables y agregar el dominio de Vercel en los dominios autorizados de Authentication y en el CORS del bucket.
 
 ## Scripts
 
@@ -76,6 +81,28 @@ sequenceDiagram
 
 Detalle en [docs/architecture.md](docs/architecture.md) y decisiones en [docs/decisions/decisions.md](docs/decisions/decisions.md).
 
+## Decisiones de arquitectura
+
+**Context API + `useReducer`.** El estado que comparten varias pantallas es chico (sesión, carrito, productos y órdenes), así que Context alcanza y no hace falta sumar Redux ni Zustand. El carrito usa `useReducer` porque tiene varias acciones con reglas (sumar, restar, quitar, vaciar, cargar) y no se puede superar el stock: el reducer junta esas reglas en una función pura, que se prueba sin React.
+
+**S3 para las imágenes, con presigned URL.** Firestore guarda datos, no archivos: en cada producto solo queda la URL de la imagen. Las claves de AWS no pueden estar en el navegador, así que `/api/presign` firma una URL temporal y el archivo va directo del navegador a S3, sin pasar por la función.
+
+**Carpetas por capa.** El proyecto es chico y la separación por capa muestra quién hace qué:
+
+```
+api/          función de Vercel (firma de subida)
+src/
+  components/ ui, feedback, commerce, layout, auth, admin
+  pages/      una vista por ruta
+  routes/     rutas y protección por rol
+  contexts/   estado global: auth, cart, products, orders
+  services/   lo único que habla con Firebase y con la función
+  types/      tipos del negocio
+  hooks/      hooks generales
+  utils/      validaciones y formatos
+  test/       tests
+```
+
 ## Convenciones
 
 Las de las clases del módulo:
@@ -99,7 +126,7 @@ Las de las clases del módulo:
 
 ## Tests
 
-`npm test` corre sin red: Firebase se mockea y MSW intercepta `/api/presign` y S3. `npm run test:coverage` da cerca de 90 % de líneas y 79 % de ramas.
+`npm test` corre sin red: Firebase se mockea y MSW intercepta `/api/presign` y S3. `npm run test:coverage` da cerca de 92 % de líneas y 80 % de ramas.
 
 ## Producción
 
