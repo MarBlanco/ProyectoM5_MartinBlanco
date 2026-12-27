@@ -22,6 +22,15 @@ describe("ProductCard", () => {
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
+    it("AC-52: agrega el producto a favoritos", () => {
+        const product = makeProduct(1);
+        const { favorites } = renderWithProviders(<ProductCard product={product} layout="grid" />);
+
+        fireEvent.click(screen.getByRole("button", { name: "Agregar a favoritos" }));
+
+        expect(favorites.addFavorite).toHaveBeenCalledWith(product);
+    });
+
     it("sin stock el botón queda deshabilitado", () => {
         renderWithProviders(<ProductCard product={makeProduct(1, { stock: 0 })} layout="grid" />);
 

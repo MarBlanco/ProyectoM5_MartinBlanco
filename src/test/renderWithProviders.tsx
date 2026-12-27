@@ -6,6 +6,7 @@ import { vi } from "vitest";
 import { AuthContext } from "@/contexts/auth/AuthContext";
 import { CartContext } from "@/contexts/cart/CartContext";
 import type { CartContextType } from "@/contexts/cart/CartContext.types";
+import { FavoritesContext } from "@/contexts/favorites/FavoritesContext";
 import type { AuthUser } from "@/types/auth.types";
 
 interface Options {
@@ -35,12 +36,22 @@ export function renderWithProviders(ui: ReactElement, { route = "/", user = null
         ...cart,
     };
 
+    const favorites = {
+        items: [],
+        addFavorite: vi.fn(),
+        removeFavorite: vi.fn(),
+        clearFavorites: vi.fn(),
+    };
+
     return {
         cart: cartValue,
+        favorites,
         ...render(
             <MemoryRouter initialEntries={[route]}>
                 <AuthContext.Provider value={auth}>
-                    <CartContext.Provider value={cartValue}>{ui}</CartContext.Provider>
+                    <FavoritesContext.Provider value={favorites}>
+                        <CartContext.Provider value={cartValue}>{ui}</CartContext.Provider>
+                    </FavoritesContext.Provider>
                 </AuthContext.Provider>
             </MemoryRouter>
         ),

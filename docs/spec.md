@@ -2,7 +2,7 @@
 
 **Estado:** borrador · **Fecha:** 2026-12-23
 
-Fuentes: `ENTREGA FINAL` (EF), `consigna` (CO), rúbrica (RU), lecturas y homeworks L1 a L9, y los videos de clase ([informe](../henry/_procesado/informe_videos.md), local). Si se contradicen, mandan EF y RU. Excepción decidida: la versión de React (ADR-001).
+Fuentes: `ENTREGA FINAL` (EF), `consigna` (CO), rúbrica (RU), lecturas y homeworks L1 a L9, y los videos de clase ([informe](../henry/_procesado/informe_videos.md), local). Si se contradicen las clases en vivo y lo escrito, mandan las clases (decidido el 2026-12-27).
 
 ## Problema y éxito
 
@@ -22,7 +22,7 @@ Un cliente minorista necesita vender online. Hay dos tipos de usuario: el client
 
 Entra: autenticación con roles, catálogo, carrito, checkout simulado, órdenes, panel admin, upload a S3, tests, deploy, README y bitácora de IA, la paginación como extra y la página 404.
 
-No entra: pago real, envíos, facturación, recuperación de contraseña, gestión de usuarios desde la UI, reserva de stock, descuento de stock en servidor, devolver stock al cancelar, soft delete, favoritos (el profe los hace; EF no los pide), custom claims, reviews. El dashboard de analytics queda como segundo extra opcional.
+No entra: pago real, envíos, facturación, recuperación de contraseña, gestión de usuarios desde la UI, reserva de stock, descuento de stock en servidor, devolver stock al cancelar, soft delete, custom claims, reviews. El dashboard de analytics queda como segundo extra opcional.
 
 ## Requisitos y criterios de aceptación
 
@@ -62,6 +62,11 @@ No entra: pago real, envíos, facturación, recuperación de contraseña, gesti�
 - AC-24 El carrito de un customer se guarda en la nube y aparece en otro dispositivo.
 - AC-25 El header muestra la cantidad de unidades.
 - AC-26 El carrito vacío muestra un mensaje con enlace al catálogo.
+
+### RF-11 Favoritos (V5)
+- AC-52 Desde la tarjeta se agrega o quita un favorito; el header muestra cuántos hay.
+- AC-53 `/favorites` los lista, permite vaciarlos y muestra un mensaje si no hay.
+- AC-54 Se guardan en memoria con Context y `useReducer`, y se vacían al cerrar sesión.
 
 ### RF-06 Checkout (EF, L8)
 - AC-27 Antes de confirmar se ven ítems, cantidades, precios y total; el pago es simulado.

@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useCart } from "@/contexts/cart/useCart";
+import { useFavorites } from "@/contexts/favorites/useFavorites";
 import type { Product } from "@/types/product.types";
 import { formatPrice } from "@/utils/formatPrice";
 
@@ -26,11 +27,15 @@ type ProductCardProps = GridProductCardProps | ListProductCardProps;
 export function ProductCard(props: ProductCardProps) {
     const { product, layout } = props;
     const { addToCart } = useCart();
+    const { items: favoriteItems, addFavorite, removeFavorite } = useFavorites();
     const [open, setOpen] = useState(false);
 
     const isOutOfStock = product.stock === 0;
     const showPrice = props.layout === "grid" ? props.showPrice !== false : true;
     const showDescription = props.layout === "list" ? props.showDescription : true;
+
+    const isFavorite = favoriteItems.some((item) => item.id === product.id);
+    const toggleFavorite = () => (isFavorite ? removeFavorite(product.id) : addFavorite(product));
 
     const confirm = () => {
         addToCart(product);
@@ -63,6 +68,10 @@ export function ProductCard(props: ProductCardProps) {
 
             <Button disabled={isOutOfStock} onClick={() => setOpen(true)}>
                 {isOutOfStock ? "Sin stock" : "Agregar al carrito"}
+            </Button>
+
+            <Button color="info" size="sm" onClick={toggleFavorite}>
+                {isFavorite ? "Quitar de favoritos" : "Agregar a favoritos"}
             </Button>
 
             <Modal isOpen={open} onClose={() => setOpen(false)} title="Agregar al carrito">

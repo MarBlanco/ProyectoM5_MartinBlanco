@@ -3,6 +3,7 @@ import { Link, NavLink } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/contexts/auth/useAuth";
 import { useCart } from "@/contexts/cart/useCart";
+import { useFavorites } from "@/contexts/favorites/useFavorites";
 
 import { CategoryMenu } from "./CategoryMenu";
 
@@ -13,6 +14,7 @@ const linkClass = ({ isActive }: { isActive: boolean }) =>
 export function Header() {
     const { user, loading, signout } = useAuth();
     const { totalItems } = useCart();
+    const { items: favoriteItems } = useFavorites();
 
     return (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 py-3">
@@ -22,6 +24,7 @@ export function Header() {
 
             <nav aria-label="Principal" className="flex flex-wrap items-center gap-4">
                 <CategoryMenu />
+                <NavLink to="/favorites" className={linkClass}>Favoritos ({favoriteItems.length})</NavLink>
                 <NavLink to="/cart" className={linkClass}>Carrito ({totalItems})</NavLink>
                 {import.meta.env.DEV && <NavLink to="/playground" className={linkClass}>Playground</NavLink>}
                 {/* Ocultar enlaces no es seguridad: eso lo hacen las reglas. */}

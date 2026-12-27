@@ -22,6 +22,8 @@ vi.mock("@/contexts/products/useProducts", () => ({
     useProducts: () => ({ categoryId: "", setCategoryId }),
 }));
 vi.mock("@/contexts/cart/useCart", () => ({ useCart: () => ({ totalItems: 3 }) }));
+vi.mock("@/contexts/favorites/useFavorites", () => ({ useFavorites: () => ({ items: [] }) }));
+vi.mock("@/pages/FavoritesPage", () => ({ FavoritesPage: () => <h1>Favoritos</h1> }));
 vi.mock("@/pages/CartPage", () => ({ CartPage: () => <h1>Carrito</h1> }));
 vi.mock("@/pages/CheckoutPage", () => ({ CheckoutPage: () => <h1>Checkout</h1> }));
 vi.mock("@/pages/OrdersPage", () => ({ OrdersPage: () => <h1>Órdenes</h1> }));

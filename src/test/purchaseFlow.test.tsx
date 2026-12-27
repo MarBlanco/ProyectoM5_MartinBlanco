@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CartProvider } from "@/contexts/cart/CartProvider";
+import { FavoritesProvider } from "@/contexts/favorites/FavoritesProvider";
 import { OrdersProvider } from "@/contexts/orders/OrdersProvider";
 import { ProductsProvider } from "@/contexts/products/ProductsProvider";
 import { AppRoutes } from "@/routes/AppRoutes";
@@ -42,11 +43,13 @@ describe("flujo de compra", () => {
         render(
             <MemoryRouter initialEntries={["/products"]}>
                 <ProductsProvider>
-                    <CartProvider>
-                        <OrdersProvider>
-                            <AppRoutes />
-                        </OrdersProvider>
-                    </CartProvider>
+                    <FavoritesProvider>
+                        <CartProvider>
+                            <OrdersProvider>
+                                <AppRoutes />
+                            </OrdersProvider>
+                        </CartProvider>
+                    </FavoritesProvider>
                 </ProductsProvider>
             </MemoryRouter>
         );

@@ -15,6 +15,7 @@ const AdminProductForm = lazy(() => import("@/components/admin/AdminProductForm"
 const AdminProductList = lazy(() => import("@/components/admin/AdminProductList").then((m) => ({ default: m.AdminProductList })));
 const CartPage = lazy(() => import("@/pages/CartPage").then((m) => ({ default: m.CartPage })));
 const CheckoutPage = lazy(() => import("@/pages/CheckoutPage").then((m) => ({ default: m.CheckoutPage })));
+const FavoritesPage = lazy(() => import("@/pages/FavoritesPage").then((m) => ({ default: m.FavoritesPage })));
 const OrderDetailPage = lazy(() => import("@/pages/OrderDetailPage").then((m) => ({ default: m.OrderDetailPage })));
 const OrdersPage = lazy(() => import("@/pages/OrdersPage").then((m) => ({ default: m.OrdersPage })));
 const OrderSuccessPage = lazy(() => import("@/pages/OrderSuccessPage").then((m) => ({ default: m.OrderSuccessPage })));
@@ -49,6 +50,7 @@ export function AppRoutes() {
                 <Route path="signup" element={<SignUpPage />} />
                 <Route element={<ProtectedUserRoute />}>
                     <Route path="cart" element={<CartPage />} />
+                    <Route path="favorites" element={<FavoritesPage />} />
                     <Route path="checkout" element={<CheckoutPage />} />
                     <Route path="checkout/success/:orderId" element={<OrderSuccessPage />} />
                     <Route path="orders" element={<OrdersPage />} />

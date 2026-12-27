@@ -9,6 +9,7 @@ E-commerce del Proyecto Integrador M5 Frontend (Henry). Un cliente del sector re
 - Ingreso con email o Google, con roles `customer` y `admin`.
 - Catálogo con filtro por categoría, búsqueda, paginado y detalle.
 - Carrito persistente (en el navegador y en la nube).
+- Favoritos con Context y `useReducer`.
 - Checkout con pago simulado: la orden y el descuento de stock van en una transacción.
 - Historial y detalle de órdenes.
 - Panel admin: alta, edición y borrado de productos con imagen, y órdenes en vivo con cambio de estado.
@@ -95,7 +96,7 @@ src/
   components/ ui, feedback, commerce, layout, auth, admin
   pages/      una vista por ruta
   routes/     rutas y protección por rol
-  contexts/   estado global: auth, cart, products, orders
+  contexts/   estado global: auth, cart, favorites, products, orders
   services/   lo único que habla con Firebase y con la función
   types/      tipos del negocio
   hooks/      hooks generales
@@ -121,6 +122,7 @@ Las de las clases del módulo:
 
 - El pago es simulado. La orden y el descuento de stock se hacen desde el navegador en una transacción: un usuario con sesión podría alterarlos por fuera de la app. En un sistema real, una función del servidor crearía la orden y calcularía precios y stock.
 - Cancelar una orden no repone el stock.
+- Los favoritos no se guardan: se pierden al recargar o cerrar sesión.
 - S3 no revisa el contenido del archivo, solo el tipo declarado.
 - Borrar un producto no borra su imagen; si falla el guardado después de subir, queda una imagen huérfana.
 
