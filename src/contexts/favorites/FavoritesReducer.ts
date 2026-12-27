@@ -12,6 +12,16 @@ export function favoritesReducer(state: FavoritesState, action: FavoritesAction)
             return { ...state, items: [...state.items, action.payload] };
         case "REMOVE_FAVORITE":
             return { ...state, items: state.items.filter((item) => item.id !== action.payload) };
+        case "REFRESH_FAVORITES":
+            return {
+                ...state,
+                items: state.items.flatMap((item) => {
+                    const product = action.payload.get(item.id);
+
+                    if (product === null) return [];
+                    return [product ?? item];
+                }),
+            };
         case "CLEAR_FAVORITES":
             return { ...state, items: [] };
         default:

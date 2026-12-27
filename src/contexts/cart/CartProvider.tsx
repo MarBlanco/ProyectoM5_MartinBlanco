@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 
 import { loadCart, saveCart } from "@/services/cart.service";
 import { getProductById } from "@/services/products.service";
@@ -11,6 +11,7 @@ import {
     toCartRefs,
     writeStoredCart,
 } from "@/utils/cartStorage";
+import { fetchLatestProducts } from "@/utils/latestProducts";
 import { useAuth } from "../auth/useAuth";
 import { CartContext } from "./CartContext";
 import { cartReducer, initialState } from "./CartReducer";
@@ -98,6 +99,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
     }, [state.items, session, owner]);
 
+    // En un ref para que refreshCart no cambie cada vez que cambia el carrito.
+    const itemsRef = useRef(state.items);
+    useEffect(() => {
+        itemsRef.current = state.items;
+    }, [state.items]);
+
+    const refreshCart = useCallback(async () => {
+        const ids = itemsRef.current.map((item) => item.product.id);
+        if (ids.length === 0) return;
+
+        dispatch({ type: "REFRESH_CART", payload: await fetchLatestProducts(ids) });
+    }, []);
+
     const value = useMemo(() => {
         // Los ítems de otro usuario no se muestran nunca.
         const items = session.owner === owner ? state.items : [];
@@ -113,8 +127,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
             decrementQuantity: (id: string) => dispatch({ type: "DECREMENT_QUANTITY", payload: id }),
             removeFromCart: (id: string) => dispatch({ type: "REMOVE_ITEM_FROM_CART", payload: id }),
             clearCart: () => dispatch({ type: "CLEAR_CART" }),
+            refreshCart,
         };
-    }, [state.items, session.owner, owner]);
+    }, [state.items, session.owner, owner, refreshCart]);
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

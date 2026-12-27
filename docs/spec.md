@@ -68,6 +68,8 @@ No entra: pago real, envíos, facturación, recuperación de contraseña, gesti�
 - AC-53 `/favorites` los lista, permite vaciarlos y muestra un mensaje si no hay.
 - AC-54 Se guardan en memoria con Context y `useReducer`, y se vacían al cerrar sesión.
 
+- AC-55 Al entrar al carrito o a favoritos se vuelven a leer precio y stock; lo que ya no existe se quita.
+
 ### RF-06 Checkout (EF, L8)
 - AC-27 Antes de confirmar se ven ítems, cantidades, precios y total; el pago es simulado.
 - AC-28 Al confirmar se crea una orden `pending` con copia de nombre y precio de cada ítem y fecha del servidor.

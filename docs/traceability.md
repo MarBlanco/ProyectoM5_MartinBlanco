@@ -12,7 +12,7 @@ Objetivo: nivel "Excepcional" en cada fila.
 | Firebase | `where`, `limit`, `onSnapshot`, reglas | RNF-05, AC-47 | T09, T10, T15, T20 | reglas y pruebas | Hecho, reglas publicadas |
 | S3 y Functions | Flujo completo y seguro | RF-09 | T19 | test con mocks y demo | Hecho; subida probada en producción |
 | UI y UX | Mobile-first, estados, reutilizables | RNF-02, RNF-03 | T21 | capturas | Hecho, revisado a 360 y 1280 px |
-| Testing | Hooks, reducers, componentes y flujos | RNF-06, RNF-09 | cada ticket, T22 | salida de `npm test` | 98 tests, 90 % de líneas |
+| Testing | Hooks, reducers, componentes y flujos | RNF-06, RNF-09 | cada ticket, T22 | salida de `npm test` | 100 tests, 90 % de líneas |
 | Uso de IA | Arquitectura, testing, debugging, reviews | RNF-08 | T04, T24 | bitácora en README | 7 entradas; falta "Qué aprendí" |
 | Deploy y seguridad | Producción estable, secretos protegidos | RNF-04, RNF-07 | T05, T23 | URL y checklist | Publicado; falta rotar la clave de Firebase |
 | Extra | Al menos una opción | AC-15 | T10 (T25 opcional) | demo | Paginación hecha |

@@ -13,6 +13,7 @@ import { FavoritesPage } from "@/pages/FavoritesPage";
 import { customer, makeProduct } from "./fixtures";
 
 vi.mock("@/config/firebase", () => ({ db: {}, auth: {} }));
+vi.mock("@/services/products.service", () => ({ getProductById: vi.fn() }));
 vi.mock("@/contexts/cart/useCart", () => ({ useCart: () => ({ items: [], addToCart: vi.fn() }) }));
 vi.mock("@/services/auth.service", () => ({
     subscribeToAuth: () => () => {},
@@ -59,6 +60,23 @@ describe("useFavorites", () => {
         await act(() => result.current.auth.signout());
 
         expect(result.current.favorites.items).toHaveLength(0);
+    });
+});
+
+describe("favoritesReducer: actualizar", () => {
+    it("AC-55: reemplaza los datos y quita lo que no existe", () => {
+        const state = { items: [makeProduct(1), makeProduct(2), makeProduct(3)] };
+        const next = favoritesReducer(state, {
+            type: "REFRESH_FAVORITES",
+            payload: new Map([
+                [state.items[0].id, makeProduct(1, { stock: 1 })],
+                [state.items[1].id, null],
+            ]),
+        });
+
+        expect(next.items).toHaveLength(2);
+        expect(next.items[0].stock).toBe(1);
+        expect(next.items[1]).toBe(state.items[2]);
     });
 });
 

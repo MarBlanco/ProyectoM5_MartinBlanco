@@ -33,6 +33,7 @@ export function renderWithProviders(ui: ReactElement, { route = "/", user = null
         decrementQuantity: vi.fn(),
         removeFromCart: vi.fn(),
         clearCart: vi.fn(),
+        refreshCart: vi.fn(() => Promise.resolve()),
         ...cart,
     };
 
@@ -41,6 +42,7 @@ export function renderWithProviders(ui: ReactElement, { route = "/", user = null
         addFavorite: vi.fn(),
         removeFavorite: vi.fn(),
         clearFavorites: vi.fn(),
+        refreshFavorites: vi.fn(() => Promise.resolve()),
     };
 
     return {

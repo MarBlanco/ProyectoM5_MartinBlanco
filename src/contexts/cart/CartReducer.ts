@@ -47,6 +47,17 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
 
             return { ...state, items: [...action.payload, ...added] };
         }
+        case "REFRESH_CART":
+            // Cambian precio y stock, no las cantidades. Lo que ya no existe se quita.
+            return {
+                ...state,
+                items: state.items.flatMap((item) => {
+                    const product = action.payload.get(item.product.id);
+
+                    if (product === null) return [];
+                    return [product ? { ...item, product } : item];
+                }),
+            };
         case "CLEAR_CART":
             return { ...state, items: [] };
         default:

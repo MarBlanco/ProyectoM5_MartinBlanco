@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import { CartItemRow } from "@/components/commerce/CartItemRow";
@@ -8,7 +9,11 @@ import { useCart } from "@/contexts/cart/useCart";
 import { formatPrice } from "@/utils/formatPrice";
 
 export function CartPage() {
-    const { items, totalPrice, addToCart, decrementQuantity, removeFromCart, clearCart } = useCart();
+    const { items, totalPrice, addToCart, decrementQuantity, removeFromCart, clearCart, refreshCart } = useCart();
+
+    useEffect(() => {
+        void refreshCart();
+    }, [refreshCart]);
 
     if (items.length === 0) {
         return (

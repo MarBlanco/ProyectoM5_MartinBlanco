@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import { ProductCard } from "@/components/commerce/ProductCard";
@@ -7,7 +8,11 @@ import { Title } from "@/components/ui/Title";
 import { useFavorites } from "@/contexts/favorites/useFavorites";
 
 export function FavoritesPage() {
-    const { items, clearFavorites } = useFavorites();
+    const { items, clearFavorites, refreshFavorites } = useFavorites();
+
+    useEffect(() => {
+        void refreshFavorites();
+    }, [refreshFavorites]);
 
     if (items.length === 0) {
         return (
