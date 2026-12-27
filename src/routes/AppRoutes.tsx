@@ -3,7 +3,6 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { MainLayout } from "@/components/layout/MainLayout";
-import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ProductsPage } from "@/pages/ProductsPage";
 
@@ -43,7 +42,7 @@ export function AppRoutes() {
             </Route>
 
             <Route element={<MainLayout />}>
-                <Route index element={<HomePage />} />
+                <Route index element={<Navigate to="/products" replace />} />
                 <Route path="products" element={<ProductsPage />} />
                 <Route path="products/:id" element={<ProductDetailPage />} />
                 <Route path="signin" element={<SignInPage />} />

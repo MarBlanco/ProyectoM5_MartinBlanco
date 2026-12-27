@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -17,6 +17,10 @@ vi.mock("@/pages/PlaygroundPage",() => ({
     PlaygroundPage: () => <h1>Playground</h1>,
 }));
 
+const setCategoryId = vi.fn();
+vi.mock("@/contexts/products/useProducts", () => ({
+    useProducts: () => ({ categoryId: "", setCategoryId }),
+}));
 vi.mock("@/contexts/cart/useCart", () => ({ useCart: () => ({ totalItems: 3 }) }));
 vi.mock("@/pages/CartPage", () => ({ CartPage: () => <h1>Carrito</h1> }));
 vi.mock("@/pages/CheckoutPage", () => ({ CheckoutPage: () => <h1>Checkout</h1> }));
@@ -59,10 +63,10 @@ async function renderAt(path: string) {
 }
 
 describe("AppRoutes", () => {
-    it("muestra el inicio en /", async () => {
+    it("muestra el catálogo al entrar en /", async () => {
         await renderAt("/");
 
-        expect(heading("Patagonix Shop")).toBeInTheDocument();
+        expect(heading("Catálogo")).toBeInTheDocument();
     });
 
     it("muestra el catálogo en /products", async () => {
@@ -89,7 +93,7 @@ describe("rutas protegidas", () => {
         session("customer");
         await renderAt("/admin");
 
-        expect(heading("Patagonix Shop")).toBeInTheDocument();
+        expect(heading("Catálogo")).toBeInTheDocument();
     });
 
     it("deja entrar al admin", async () => {
@@ -112,11 +116,19 @@ describe("rutas protegidas", () => {
         session(null);
         await renderAt("/orders");
 
-        expect(heading("Patagonix Shop")).toBeInTheDocument();
+        expect(heading("Catálogo")).toBeInTheDocument();
     });
 });
 
 describe("header", () => {
+    it("AC-13: elegir una categoría filtra y lleva al catálogo", async () => {
+        await renderAt("/no-existe");
+        fireEvent.click(screen.getByRole("button", { name: "Deportes", hidden: true }));
+
+        expect(setCategoryId).toHaveBeenCalledWith("deportes");
+        expect(await screen.findByRole("heading", { name: "Catálogo" })).toBeInTheDocument();
+    });
+
     it("AC-25: muestra la cantidad de unidades del carrito", async () => {
         await renderAt("/");
 

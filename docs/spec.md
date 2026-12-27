@@ -44,7 +44,7 @@ No entra: pago real, envíos, facturación, recuperación de contraseña, gesti�
 
 ### RF-03 Catálogo (EF, L3, L4)
 - AC-12 La lista se lee de Firestore, con skeletons mientras carga.
-- AC-13 Se puede filtrar por categoría.
+- AC-13 Se puede filtrar por categoría, desde el catálogo o desde el menú «Categorías» del header. Entrar en `/` muestra el catálogo.
 - AC-14 La búsqueda por nombre usa debounce de 400 ms y desde 2 caracteres.
 - AC-15 "Anterior" y "Siguiente" cambian de página con cursores; se puede elegir el tamaño (extra: paginación con `limit` y `startAfter`).
 - AC-16 Sin resultados se muestra un mensaje con la opción de limpiar la búsqueda.

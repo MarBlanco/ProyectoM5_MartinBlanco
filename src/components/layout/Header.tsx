@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/contexts/auth/useAuth";
 import { useCart } from "@/contexts/cart/useCart";
 
+import { CategoryMenu } from "./CategoryMenu";
+
 // La sección actual se marca en el menú.
 const linkClass = ({ isActive }: { isActive: boolean }) =>
     `py-1 hover:underline ${isActive ? "font-semibold underline" : ""}`;
@@ -19,7 +21,7 @@ export function Header() {
             </Link>
 
             <nav aria-label="Principal" className="flex flex-wrap items-center gap-4">
-                <NavLink to="/products" className={linkClass}>Productos</NavLink>
+                <CategoryMenu />
                 <NavLink to="/cart" className={linkClass}>Carrito ({totalItems})</NavLink>
                 {import.meta.env.DEV && <NavLink to="/playground" className={linkClass}>Playground</NavLink>}
                 {/* Ocultar enlaces no es seguridad: eso lo hacen las reglas. */}
