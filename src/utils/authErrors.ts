@@ -1,5 +1,7 @@
 const messages: Record<string, string> = {
     "auth/invalid-credential": "El email o la contraseña no son correctos.",
+    "auth/wrong-password": "El email o la contraseña no son correctos.",
+    "auth/user-not-found": "El email o la contraseña no son correctos.",
     "auth/invalid-email": "El email no tiene un formato válido.",
     "auth/email-already-in-use": "Ya existe una cuenta con ese email.",
     "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",

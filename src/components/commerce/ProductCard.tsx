@@ -26,11 +26,12 @@ type ProductCardProps = GridProductCardProps | ListProductCardProps;
 
 export function ProductCard(props: ProductCardProps) {
     const { product, layout } = props;
-    const { addToCart } = useCart();
+    const { items, addToCart } = useCart();
     const { items: favoriteItems, addFavorite, removeFavorite } = useFavorites();
     const [open, setOpen] = useState(false);
 
     const isOutOfStock = product.stock === 0;
+    const inCart = items.find((item) => item.product.id === product.id)?.quantity ?? 0;
     const showPrice = props.layout === "grid" ? props.showPrice !== false : true;
     const showDescription = props.layout === "list" ? props.showDescription : true;
 
@@ -66,7 +67,7 @@ export function ProductCard(props: ProductCardProps) {
             <p>Stock disponible: {product.stock}</p>
             <p>Calificación: {product.rating}/5</p>
 
-            <Button disabled={isOutOfStock} onClick={() => setOpen(true)}>
+            <Button disabled={isOutOfStock || inCart >= product.stock} onClick={() => setOpen(true)}>
                 {isOutOfStock ? "Sin stock" : "Agregar al carrito"}
             </Button>
 

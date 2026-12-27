@@ -128,7 +128,7 @@ Las de las clases del módulo:
 
 ## Tests
 
-`npm test` corre sin red: Firebase se mockea y MSW intercepta `/api/presign` y S3. `npm run test:coverage` da cerca de 92 % de líneas y 80 % de ramas.
+`npm test` corre sin red: Firebase se mockea y MSW intercepta `/api/presign` y S3. `npm run test:coverage` da cerca de 90 % de líneas y 78 % de ramas.
 
 ## Producción
 

@@ -30,5 +30,7 @@ export default defineConfig({
         environment: "jsdom",
         globals: true,
         setupFiles: "./src/test/setup.ts",
+        // Sin esto, los archivos que ningún test carga no cuentan en la cobertura.
+        coverage: { include: ["src/**/*.{ts,tsx}", "api/**/*.ts"] },
     },
 });

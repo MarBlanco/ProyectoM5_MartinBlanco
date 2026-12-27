@@ -31,6 +31,15 @@ describe("ProductCard", () => {
         expect(favorites.addFavorite).toHaveBeenCalledWith(product);
     });
 
+    it("AC-22: no deja agregar más que el stock", () => {
+        const product = makeProduct(1, { stock: 2 });
+        renderWithProviders(<ProductCard product={product} layout="grid" />, {
+            cart: { items: [{ product, quantity: 2 }] },
+        });
+
+        expect(screen.getByRole("button", { name: "Agregar al carrito" })).toBeDisabled();
+    });
+
     it("sin stock el botón queda deshabilitado", () => {
         renderWithProviders(<ProductCard product={makeProduct(1, { stock: 0 })} layout="grid" />);
 
