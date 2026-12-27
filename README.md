@@ -2,7 +2,7 @@
 
 E-commerce del Proyecto Integrador M5 Frontend (Henry). Un cliente del sector retail necesita vender online: los clientes navegan y compran; los administradores gestionan el catálogo y las órdenes.
 
-**Estado:** publicado en https://proyecto-m5-martin-blanco.vercel.app. La subida de imágenes a S3 está probada en producción. El avance está en [docs/sprints.md](docs/sprints.md).
+**Estado:** publicado en https://proyecto-m5-martin-blanco.vercel.app. La subida de imágenes a S3 está probada en producción y el catálogo tiene fotos de licencia libre, con autor y licencia en [assets/imagenes/CREDITOS.md](assets/imagenes/CREDITOS.md). El avance está en [docs/sprints.md](docs/sprints.md).
 
 ## Funcionalidades
 
