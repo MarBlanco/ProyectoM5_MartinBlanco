@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "../components/ui/Button";
 import { ProductCard } from "../components/commerce/ProductCard";
 import { ProductList } from "../components/commerce/ProductList";
@@ -7,10 +7,21 @@ import { Modal } from "../components/ui/Modal";
 import { LoadingState } from "../components/feedback/LoadingState";
 import { EmptyState } from "../components/feedback/EmptyState";
 import { ErrorState } from "../components/feedback/ErrorState";
+import { Title } from "../components/ui/Title";
 import type { Product } from "../types/product.types";
 
 type ProductLayout = "grid" | "list";
 type UIStatus = "loading" | "empty" | "error" | "success";
+
+// Un recuadro por componente.
+function Section({ title, children }: { title: string; children: ReactNode }) {
+    return (
+        <section className="flex flex-col items-start gap-3 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
+            <Title size="h2">{title}</Title>
+            {children}
+        </section>
+    );
+}
 
 export function PlaygroundPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -37,32 +48,32 @@ export function PlaygroundPage() {
     };
 
     return (
-        <main className="playground">
-            <h1>Component Playground</h1>
+        <main className="flex flex-col gap-4">
+            <Title>Component Playground</Title>
             <p>Espacio de prueba de los componentes reutilizables.</p>
 
-            <section>
-                <h2>Button</h2>
+            <Section title="Button">
+                <div className="flex flex-wrap items-center gap-3">
+                    <Button variant="solid" onClick={() => alert("Botón presionado")}>
+                        Solid
+                    </Button>
 
-                <Button variant="solid" onClick={() => alert("Botón presionado")}>
-                    Solid
-                </Button>
+                    <Button variant="solid" size="sm" onClick={() => {}}>
+                        Small
+                    </Button>
 
-                <Button variant="solid" size="sm" onClick={() => {}}>
-                    Small
-                </Button>
+                    <Button variant="link" href="https://henry.com">
+                        Link
+                    </Button>
+                </div>
 
-                <Button variant="solid" size="lg" loading onClick={() => {}}>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Ejemplo del estado loading:</p>
+                <Button variant="solid" loading onClick={() => {}}>
                     Loading
                 </Button>
+            </Section>
 
-                <Button variant="link" href="https://henry.com">
-                    Link
-                </Button>
-            </section>
-
-            <section>
-                <h2>ProductCard</h2>
+            <Section title="ProductCard">
 
                 <select
                     value={layout}
@@ -73,11 +84,9 @@ export function PlaygroundPage() {
                 </select>
 
                 {layout === "grid" ? (
-                    <ProductCard
-                        product={product}
-                        layout="grid"
-                        showPrice
-                    />
+                    <div className="w-full max-w-xs">
+                        <ProductCard product={product} layout="grid" showPrice />
+                    </div>
                 ) : (
                     <ProductCard
                         product={product}
@@ -85,15 +94,15 @@ export function PlaygroundPage() {
                         showDescription
                     />
                 )}
-            </section>
+            </Section>
 
-            <section>
-                <h2>ProductList</h2>
-                <ProductList />
-            </section>
+            <Section title="ProductList">
+                <div className="w-full">
+                    <ProductList />
+                </div>
+            </Section>
 
-            <section>
-                <h2>States</h2>
+            <Section title="States">
 
                 <select
                     value={status}
@@ -126,16 +135,13 @@ export function PlaygroundPage() {
                 )}
 
                 {status === "success" && products.length > 0 && (
-                    <ProductCard
-                        product={product}
-                        layout="grid"
-                        showPrice
-                    />
+                    <div className="w-full max-w-xs">
+                        <ProductCard product={product} layout="grid" showPrice />
+                    </div>
                 )}
-            </section>
+            </Section>
 
-            <section>
-                <h2>Modal</h2>
+            <Section title="Modal">
 
                 <Button variant="solid" onClick={() => setIsModalOpen(true)}>
                     Abrir modal
@@ -147,15 +153,8 @@ export function PlaygroundPage() {
                     title="Modal de prueba"
                 >
                     <p>Este contenido se recibe mediante children.</p>
-
-                    <Button
-                        variant="solid"
-                        onClick={() => setIsModalOpen(false)}
-                    >
-                        Cerrar
-                    </Button>
                 </Modal>
-            </section>
+            </Section>
         </main>
     );
 }

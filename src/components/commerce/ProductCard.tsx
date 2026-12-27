@@ -45,7 +45,7 @@ export function ProductCard(props: ProductCardProps) {
 
     return (
         <article
-            className={`relative flex gap-2 rounded-lg border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-lg dark:border-gray-700 dark:bg-gray-800 ${
+            className={`relative flex gap-2 rounded-lg ${product.imageUrl ? "" : "pt-16!"} border border-gray-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-lg dark:border-gray-700 dark:bg-gray-800 ${
                 layout === "grid" ? "flex-col items-start" : "w-full flex-col md:flex-row md:items-center md:gap-4"
             }`}
         >
