@@ -20,7 +20,10 @@ export function Header() {
 
     return (
         <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-gray-50 py-4 dark:border-gray-700 dark:bg-gray-900">
-            <Link to="/" className="text-2xl font-extrabold text-blue-700 dark:text-blue-400">
+            <Link
+                to="/"
+                className="bg-linear-to-r from-blue-700 to-cyan-500 bg-clip-text text-2xl font-black uppercase tracking-wide text-transparent transition-all duration-300 hover:scale-105 hover:tracking-widest dark:from-blue-400 dark:to-cyan-300"
+            >
                 Patagonix Shop
             </Link>
 
