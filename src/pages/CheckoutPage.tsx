@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { EmptyState } from "@/components/feedback/EmptyState";
+import { LoadingState } from "@/components/feedback/LoadingState";
 import { Button } from "@/components/ui/Button";
 import { Title } from "@/components/ui/Title";
 import { useCart } from "@/contexts/cart/useCart";
@@ -10,13 +11,15 @@ import { useProducts } from "@/contexts/products/useProducts";
 import { formatPrice } from "@/utils/formatPrice";
 
 export function CheckoutPage() {
-    const { items, totalPrice, clearCart } = useCart();
+    const { items, isLoading, totalPrice, clearCart } = useCart();
     const { createOrder, isSubmitting, error, clearError } = useOrders();
     const { retryProducts } = useProducts();
     const navigate = useNavigate();
 
     // Un error viejo no se muestra al volver a entrar.
     useEffect(() => clearError, [clearError]);
+
+    if (isLoading) return <LoadingState />;
 
     if (items.length === 0) {
         return (

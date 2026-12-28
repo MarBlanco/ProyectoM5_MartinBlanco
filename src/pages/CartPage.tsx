@@ -3,17 +3,20 @@ import { Link } from "react-router-dom";
 
 import { CartItemRow } from "@/components/commerce/CartItemRow";
 import { EmptyState } from "@/components/feedback/EmptyState";
+import { LoadingState } from "@/components/feedback/LoadingState";
 import { Button } from "@/components/ui/Button";
 import { Title } from "@/components/ui/Title";
 import { useCart } from "@/contexts/cart/useCart";
 import { formatPrice } from "@/utils/formatPrice";
 
 export function CartPage() {
-    const { items, totalPrice, addToCart, decrementQuantity, removeFromCart, clearCart, refreshCart } = useCart();
+    const { items, isLoading, totalPrice, addToCart, decrementQuantity, removeFromCart, clearCart, refreshCart } = useCart();
 
     useEffect(() => {
         void refreshCart();
     }, [refreshCart]);
+
+    if (isLoading) return <LoadingState />;
 
     if (items.length === 0) {
         return (

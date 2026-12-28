@@ -28,6 +28,7 @@ export function renderWithProviders(ui: ReactElement, { route = "/", user = null
     };
     const cartValue: CartContextType = {
         items: [],
+        isLoading: false,
         totalItems: 0,
         totalPrice: 0,
         addToCart: vi.fn(),

@@ -71,6 +71,14 @@ describe("carrito", () => {
         expect(screen.getByText("Tu carrito está vacío.")).toBeInTheDocument();
     });
 
+    it("no dice que está vacío mientras se carga el carrito", async () => {
+        load.mockReturnValue(new Promise(() => {}));
+        await renderCart();
+
+        expect(screen.getByRole("status")).toHaveTextContent("Cargando");
+        expect(screen.queryByText("Tu carrito está vacío.")).not.toBeInTheDocument();
+    });
+
     it("AC-23: un visitante conserva el carrito al recargar", async () => {
         session(false);
         store("guest", makeCartItem(1, 2));

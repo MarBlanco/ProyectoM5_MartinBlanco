@@ -15,6 +15,8 @@ export type CartAction =
 export interface CartContextType {
     // Estado
     items: CartItem[];
+    // true mientras se busca el carrito guardado: todavía no se sabe si está vacío.
+    isLoading: boolean;
     // Estados derivados
     totalItems: number;
     totalPrice: number;

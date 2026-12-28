@@ -121,6 +121,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
         return {
             items,
+            isLoading: !owner || session.owner !== owner || !session.ready,
             totalItems: items.reduce((total, item) => total + item.quantity, 0),
             totalPrice:
                 Math.round(
@@ -132,7 +133,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
             clearCart: () => dispatch({ type: "CLEAR_CART" }),
             refreshCart,
         };
-    }, [state.items, session.owner, owner, refreshCart]);
+    }, [state.items, session, owner, refreshCart]);
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
