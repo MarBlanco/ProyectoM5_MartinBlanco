@@ -20,6 +20,7 @@ const back = (
     </Link>
 );
 
+// Un solo formulario para crear y editar: la diferencia es si la URL trae un id.
 // Con id edita (y precarga); sin id crea.
 export function AdminProductForm() {
     const { id } = useParams();
@@ -95,6 +96,7 @@ function ProductFields({ product }: { product?: Product }) {
     const change = (field: keyof ProductFormValues) => (event: { target: { value: string } }) =>
         setValues((prev) => ({ ...prev, [field]: event.target.value }));
 
+    // Orden del guardado: validar, subir la imagen a S3 y recién después guardar el producto con su URL.
     const save = async (event: FormEvent) => {
         event.preventDefault();
         setSubmitted(true);

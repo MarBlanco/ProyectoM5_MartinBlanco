@@ -28,6 +28,7 @@ export function CheckoutPage() {
         );
     }
 
+    // Confirmar compra: crea la orden y solo si salió bien navega y vacía el carrito.
     const confirm = async () => {
         const orderId = await createOrder(items);
         if (!orderId) return;

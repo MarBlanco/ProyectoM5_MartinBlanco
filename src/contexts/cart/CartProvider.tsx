@@ -36,6 +36,7 @@ async function toCartItems(refs: CartItemRef[]): Promise<CartItem[]> {
     return items.filter((item) => item !== null);
 }
 
+// Context + useReducer: comparte el carrito con toda la app sin pasar props (evita el prop drilling).
 export function CartProvider({ children }: { children: ReactNode }) {
     const { user, loading } = useAuth();
     const owner = loading ? null : (user?.uid ?? "guest");
@@ -112,6 +113,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
         dispatch({ type: "REFRESH_CART", payload: await fetchLatestProducts(ids) });
     }, []);
 
+    // useMemo evita crear un objeto nuevo en cada render, que volvería a renderizar a todos los consumidores.
+    // Los totales no se guardan en el estado: se calculan desde los items (estado derivado).
     const value = useMemo(() => {
         // Los ítems de otro usuario no se muestran nunca.
         const items = session.owner === owner ? state.items : [];

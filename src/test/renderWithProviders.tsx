@@ -15,6 +15,7 @@ interface Options {
     cart?: Partial<CartContextType>;
 }
 
+// Wrapper de providers: entrega a cada test los contextos con los valores que necesita.
 // MemoryRouter y contextos con valores precargados: no salen a la red.
 export function renderWithProviders(ui: ReactElement, { route = "/", user = null, cart }: Options = {}) {
     const auth = {

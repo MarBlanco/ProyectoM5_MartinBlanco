@@ -9,6 +9,7 @@ interface ModalProps {
     children: ReactNode;
 }
 
+// Componente presentacional reutilizable: no sabe qué confirma, recibe el contenido por children.
 export function Modal({ isOpen, onClose, title, children }: ModalProps) {
     const titleId = useId();
     const panelRef = useRef<HTMLDivElement>(null);

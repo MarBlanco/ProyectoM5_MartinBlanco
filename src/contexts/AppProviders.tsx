@@ -12,6 +12,8 @@ interface AppProvidersProps {
     children: ReactNode;
 }
 
+// Junta todos los contextos. El orden importa: cada provider solo puede usar los que están por fuera
+// (el carrito necesita saber quién es el usuario, por eso Auth va antes que Cart).
 export function AppProviders({ children }: AppProvidersProps) {
     return (
         <ThemeProvider>

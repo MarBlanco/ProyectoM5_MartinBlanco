@@ -35,6 +35,8 @@ export async function getUserProfile(firebaseUser: FirebaseUser): Promise<AuthUs
     return toUser(firebaseUser, snapshot.data());
 }
 
+// Firebase Auth no guarda roles: el perfil con el rol vive en Firestore (users/{uid}).
+// Todos nacen como customer; el admin se asigna a mano.
 // Crea users/{uid} como customer solo si todavía no existe.
 export async function ensureProfile(firebaseUser: FirebaseUser, name?: string): Promise<AuthUser> {
     const reference = doc(db, "users", firebaseUser.uid);

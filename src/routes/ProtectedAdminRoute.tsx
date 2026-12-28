@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { LoadingState } from "@/components/feedback/LoadingState";
 import { useAuth } from "@/contexts/auth/useAuth";
 
+// Guard de rol: además de sesión exige admin. Solo cuida la interfaz; la seguridad real está en firestore.rules.
 export function ProtectedAdminRoute() {
     const { user, loading } = useAuth();
     const location = useLocation();

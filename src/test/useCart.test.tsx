@@ -10,6 +10,7 @@ import { getProductById } from "@/services/products.service";
 
 import { customer, makeProduct } from "./fixtures";
 
+// vi.mock reemplaza Firebase: los tests no salen a la red. renderHook prueba el hook sin una pantalla.
 vi.mock("@/config/firebase", () => ({ db: {}, auth: {} }));
 vi.mock("@/services/products.service", () => ({ getProductById: vi.fn() }));
 vi.mock("@/services/cart.service", () => ({

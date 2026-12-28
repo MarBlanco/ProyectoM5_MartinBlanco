@@ -28,6 +28,8 @@ const cleanName = (filename: string) =>
         .replace(/[^a-z0-9.]+/g, "-")
         .slice(-60);
 
+// Vercel Function: corre en el servidor, donde están las claves de AWS. Valida el token, que sea admin,
+// el tipo y el tamaño, y devuelve una URL que vence a los 10 minutos.
 export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (req.method !== "POST") return res.status(405).json({ error: "Método no permitido" });
 

@@ -54,6 +54,8 @@ function mapProduct(document: DocumentSnapshot): Product {
     };
 }
 
+// Consulta del catálogo: filtro por categoría, búsqueda por prefijo sobre nameLower (Firestore no busca
+// texto libre) y paginación por cursor, sin traer toda la colección.
 export async function listProducts(params: ListProductsParams = {}): Promise<ListProductsResult> {
     const { categoryId, searchPrefix, pageSize = 10, cursor } = params;
     const constraints: QueryConstraint[] = [];

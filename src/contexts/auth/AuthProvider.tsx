@@ -7,6 +7,8 @@ import { AuthContext } from "./AuthContext";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<AuthUser | null>(null);
+    // loading empieza en true: hasta que Firebase responde no se sabe si hay sesión ni qué rol tiene.
+    // Las rutas protegidas lo esperan para no redirigir antes de tiempo.
     const [loading, setLoading] = useState(true);
 
     // Mientras hay un ingreso en curso, el resultado lo pone la acción y no el listener:
@@ -16,6 +18,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const version = useRef(0);
 
     useEffect(() => {
+        // Escucha los cambios de sesión de Firebase (también al recargar la página) y busca el rol en Firestore.
+        // Devolver la suscripción hace que useEffect la corte al desmontar.
         return authService.subscribeToAuth(async (firebaseUser) => {
             if (busy.current) return;
 

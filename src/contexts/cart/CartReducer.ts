@@ -2,6 +2,8 @@ import type { CartAction, CartState } from "./CartContext.types";
 
 export const initialState: CartState = { items: [] };
 
+// El reducer decide cómo cambia el carrito según la acción. Se usa useReducer porque hay varias
+// acciones sobre el mismo estado y así toda la lógica queda en un lugar y se testea sin React.
 // Función pura: mismo estado y acción, mismo resultado. No muta.
 export function cartReducer(state: CartState, action: CartAction): CartState {
     switch (action.type) {

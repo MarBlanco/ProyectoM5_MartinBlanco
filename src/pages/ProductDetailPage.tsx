@@ -18,6 +18,7 @@ interface LoadResult {
 }
 
 export function ProductDetailPage() {
+    // useParams lee el id de la URL (/products/:id). La pantalla maneja cargando, error y no encontrado.
     const { id = "" } = useParams();
     const { items, addToCart } = useCart();
     const [attempt, setAttempt] = useState(0);

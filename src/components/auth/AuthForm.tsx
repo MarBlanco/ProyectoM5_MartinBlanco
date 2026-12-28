@@ -16,6 +16,7 @@ interface AuthFormProps {
     footer: ReactNode;
 }
 
+// Composición: ingreso y registro comparten este formulario y solo cambian campos y acción.
 // Parte común de ingreso y registro: errores, envío, Google y redirección.
 export function AuthForm({ title, submitLabel, validate, onSubmit, children, footer }: AuthFormProps) {
     const { user, signinWithGoogle } = useAuth();

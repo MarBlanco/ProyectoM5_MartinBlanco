@@ -20,6 +20,7 @@ type SolidButtonProps = {
 
 type LinkButtonProps = { variant: "link"; href: string; target?: string };
 
+// Unión discriminada por variant: TypeScript no deja mezclar props de enlace con props de botón.
 export type ButtonProps = SharedProps & (SolidButtonProps | LinkButtonProps);
 
 const sizes: Record<ButtonSize, string> = {

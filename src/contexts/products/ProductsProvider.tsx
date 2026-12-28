@@ -39,6 +39,8 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     const waiting = prefix !== toPrefix(state.searchText);
     const queryKey = [categoryId, prefix, pageSize, currentPage, reload].join("|");
 
+    // Vuelve a consultar cuando cambian filtros o página. cancelled descarta respuestas viejas que
+    // lleguen tarde (evita la condición de carrera).
     useEffect(() => {
         if (waiting) return;
 

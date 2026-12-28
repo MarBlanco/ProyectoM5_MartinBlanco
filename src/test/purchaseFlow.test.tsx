@@ -39,6 +39,7 @@ beforeEach(() => {
     create.mockReset().mockImplementation(async (_data, orderId) => orderId);
 });
 
+// Test de integración: recorre la compra completa como lo haría una persona.
 describe("flujo de compra", () => {
     it("del catálogo a la orden confirmada, con los providers reales", async () => {
         render(

@@ -8,6 +8,7 @@ const product = makeProduct(1, { stock: 2 });
 const one = { items: [{ product, quantity: 1 }] };
 const add = { type: "ADD_ITEM_TO_CART", payload: product } as const;
 
+// Test unitario: el reducer es una función pura, se prueba con estado y acción, sin renderizar nada.
 describe("cartReducer", () => {
     it("AC-20: agregar un repetido aumenta la cantidad sin mutar", () => {
         expect(cartReducer(one, add).items[0].quantity).toBe(2);

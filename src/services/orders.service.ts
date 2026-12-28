@@ -52,6 +52,8 @@ export const orderConverter: FirestoreDataConverter<Order> = {
 // El id se genera antes de escribir: un reintento usa el mismo (ADR-008).
 export const newOrderId = () => doc(collection(db, "orders")).id;
 
+// La compra es una transacción: verifica stock, lo descuenta y crea la orden todo junto, o no hace nada.
+// Así dos personas no pueden comprar la última unidad.
 export async function createOrderFromCart(data: CreateOrderData, orderId: string): Promise<string> {
     const orderRef = doc(db, "orders", orderId).withConverter(orderConverter);
 
@@ -114,6 +116,7 @@ export async function getOrdersByUser(userId: string): Promise<Order[]> {
     return snapshot.docs.map((document) => document.data());
 }
 
+// onSnapshot escucha en vivo: el panel se actualiza solo cuando cambia una orden.
 /** Escucha en vivo todas las órdenes (o las de un estado). Devuelve cómo cortar. */
 export function watchOrdersAdmin(
     { status }: { status?: OrderStatus },

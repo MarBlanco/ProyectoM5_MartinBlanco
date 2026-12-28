@@ -7,6 +7,7 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Reglas de seguridad: se validan en el servidor de Firebase, así que no se saltean desde el navegador.
     function isAdmin() {
       return signedIn()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
@@ -44,6 +45,7 @@ service cloud.firestore {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
 
+    // Cada cliente ve solo sus órdenes; el estado lo cambia únicamente el admin y con transiciones válidas.
     // Cada orden la crea su dueño en "pending" y nadie la borra.
     match /orders/{orderId} {
       // resource == null: permite preguntar si el id ya existe antes de crearla.

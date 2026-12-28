@@ -24,6 +24,8 @@ interface ListProductCardProps extends BaseProductCardProps {
 
 type ProductCardProps = GridProductCardProps | ListProductCardProps;
 
+// Tarjeta del catálogo (grilla o lista). Toma carrito y favoritos de sus contextos y bloquea agregar
+// cuando no queda stock.
 export function ProductCard(props: ProductCardProps) {
     const { product, layout } = props;
     const { items, addToCart } = useCart();

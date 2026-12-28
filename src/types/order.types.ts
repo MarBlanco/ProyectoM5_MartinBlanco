@@ -1,5 +1,6 @@
 import type { Timestamp } from "firebase/firestore";
 
+// Tipos de la orden: primero se definen los types y sobre ellos se arman servicio, contexto y pantallas.
 export type OrderStatus = "pending" | "processing" | "completed" | "cancelled";
 
 // Copia del producto en el momento de la compra (snapshot).

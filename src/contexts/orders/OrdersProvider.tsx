@@ -50,6 +50,7 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
     const [isLoading, setIsLoading] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    // useRef y no useState: cambia al instante y sin renderizar, para que un doble clic no cree dos órdenes.
     // Los ref cambian al instante: un doble clic no llega a crear dos órdenes.
     const busyRef = useRef(false);
     // Se conserva si la compra falla, para reintentar sin duplicar.

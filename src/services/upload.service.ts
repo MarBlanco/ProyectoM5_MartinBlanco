@@ -1,5 +1,7 @@
 import { auth } from "@/config/firebase";
 
+// Subida en dos pasos: se pide una URL firmada a nuestra función y el navegador sube directo a S3.
+// Las claves de AWS nunca llegan al frontend.
 // La función firma la URL y el archivo va directo del navegador a S3.
 export async function uploadImage(file: File): Promise<string> {
     const idToken = await auth.currentUser?.getIdToken();

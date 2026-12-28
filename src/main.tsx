@@ -7,6 +7,7 @@ import { AppProviders } from "./contexts/AppProviders";
 
 import "./index.css";
 
+// Punto de entrada: monta React en el HTML y envuelve la app con los providers globales.
 createRoot(document.getElementById("root")!).render(
     <StrictMode>
         <AppProviders>

@@ -40,6 +40,8 @@ export function removeStoredCart(owner: string) {
     localStorage.removeItem(keyFor(owner));
 }
 
+// Al iniciar sesión se unen el carrito de visitante y el de la cuenta. En la nube solo van id y cantidad;
+// precio y stock se vuelven a leer.
 // Une dos carritos sin duplicar: ante el mismo producto queda la cantidad mayor.
 export function mergeCartRefs(base: CartItemRef[], extra: CartItemRef[]): CartItemRef[] {
     const merged = new Map(base.map((item) => [item.productId, item]));

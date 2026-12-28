@@ -9,6 +9,7 @@ import { ProductsPage } from "@/pages/ProductsPage";
 import { ProtectedAdminRoute } from "./ProtectedAdminRoute";
 import { ProtectedUserRoute } from "./ProtectedUserRoute";
 
+// Lazy loading: el código de cada página se descarga recién al visitarla y el primer ingreso pesa menos.
 // Cada ruta se descarga al visitarla (RNF-07).
 const AdminOrderList = lazy(() => import("@/components/admin/AdminOrderList").then((m) => ({ default: m.AdminOrderList })));
 const AdminProductForm = lazy(() => import("@/components/admin/AdminProductForm").then((m) => ({ default: m.AdminProductForm })));
@@ -28,6 +29,7 @@ const PlaygroundPage = import.meta.env.DEV
     ? lazy(() => import("@/pages/PlaygroundPage").then((m) => ({ default: m.PlaygroundPage })))
     : null;
 
+// Mapa de la app: rutas públicas, rutas con sesión y rutas solo de admin, anidadas bajo su guard.
 export function AppRoutes() {
     return (
         <Routes>
